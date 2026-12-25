@@ -1,0 +1,1682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DScE Assignment Cover Page Generator</title>
+
+  <!-- Google Fonts for Crisp Academic Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Merriweather:ital,wght@0,400;0,700;1,400&family=Noto+Sans+Bengali:wght@600;700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Export Libraries: html2canvas 1.4.1 & jsPDF 4.2.1 (UMD) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/4.2.1/jspdf.umd.min.js"></script>
+
+  <style>
+    :root {
+      --ui-bg: #eef2f6;
+      --ui-panel: #ffffff;
+      --ui-border: #d8e0ea;
+      --ui-text: #1e293b;
+      --ui-muted: #64748b;
+
+      /* Dynamic Cover Page Theme Colors */
+      --theme-primary: #0b2c4d;
+      --theme-accent: #b8923a;
+      --theme-soft: #f4f7fb;
+      --theme-text: #1a202c;
+      --theme-muted: #4a5568;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--ui-bg);
+      color: var(--ui-text);
+      min-height: 100vh;
+    }
+
+    /* Top App Header */
+    .app-header {
+      background: #0b2c4d;
+      color: #fff;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .app-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .app-brand-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #c9a248, #9e7b2b);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Playfair Display', serif;
+      font-weight: 800;
+      font-size: 14px;
+      color: #0b2c4d;
+      letter-spacing: 0.5px;
+      flex-shrink: 0;
+    }
+
+    .app-brand h1 {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+    }
+
+    .app-brand p {
+      font-size: 12px;
+      color: #cbd5e1;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 7px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.18s ease;
+      font-family: inherit;
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-pdf { background: #dc2626; color: #fff; }
+    .btn-pdf:hover:not(:disabled) { background: #b91c1c; }
+
+    .btn-jpg { background: #0284c7; color: #fff; }
+    .btn-jpg:hover:not(:disabled) { background: #0369a1; }
+
+    .btn-png { background: #0d9488; color: #fff; }
+    .btn-png:hover:not(:disabled) { background: #0f766e; }
+
+    .btn-print { background: #ffffff; color: #0b2c4d; }
+    .btn-print:hover:not(:disabled) { background: #f1f5f9; }
+
+    .btn-secondary {
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+    }
+    .btn-secondary:hover { background: #e2e8f0; }
+
+    /* Main Workspace Layout */
+    .workspace {
+      display: grid;
+      grid-template-columns: 430px 1fr;
+      gap: 0;
+      min-height: calc(100vh - 66px);
+    }
+
+    /* Left Sidebar Controls */
+    .controls-panel {
+      background: var(--ui-panel);
+      border-right: 1px solid var(--ui-border);
+      padding: 18px 20px 36px;
+      height: calc(100vh - 66px);
+      overflow-y: auto;
+    }
+
+    .section-card {
+      border: 1px solid var(--ui-border);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 14px;
+      background: #fafcff;
+    }
+
+    .section-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: #0b2c4d;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #e5eaf1;
+      padding-bottom: 6px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .form-group {
+      margin-bottom: 10px;
+    }
+
+    .form-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .form-group.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 4px;
+    }
+
+    input[type="text"],
+    input[type="date"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 8px 10px;
+      font-size: 13px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      background: #fff;
+      color: #0f172a;
+      font-family: inherit;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: #0b2c4d;
+      box-shadow: 0 0 0 3px rgba(11, 44, 77, 0.1);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 58px;
+    }
+
+    .upload-box {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .file-input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .file-btn {
+      background: #0b2c4d;
+      color: #fff;
+      padding: 7px 11px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-block;
+      white-space: nowrap;
+    }
+
+    .file-btn:hover { background: #164473; }
+
+    .file-input-hidden {
+      display: none;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      color: #334155;
+      margin-top: 6px;
+      cursor: pointer;
+    }
+
+    .checkbox-row input {
+      cursor: pointer;
+      accent-color: #0b2c4d;
+    }
+
+    .theme-swatches {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .swatch {
+      border: 2px solid transparent;
+      border-radius: 7px;
+      padding: 6px 4px;
+      cursor: pointer;
+      text-align: center;
+      background: #fff;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: #334155;
+      transition: all 0.15s ease;
+    }
+
+    .swatch .dot {
+      display: block;
+      height: 16px;
+      border-radius: 4px;
+      margin-bottom: 4px;
+    }
+
+    .swatch.active {
+      border-color: #0b2c4d;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    .helper-text {
+      font-size: 11px;
+      color: #64748b;
+      line-height: 1.45;
+      margin-top: 4px;
+    }
+
+    /* Right Preview Area */
+    .preview-pane {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow: auto;
+      height: calc(100vh - 66px);
+      background:
+        radial-gradient(#cbd5e1 1px, transparent 1px),
+        #e7edf4;
+      background-size: 20px 20px;
+    }
+
+    .preview-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      max-width: 800px;
+      margin-bottom: 12px;
+      background: rgba(255, 255, 255, 0.9);
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--ui-border);
+      font-size: 12px;
+      color: #334155;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .zoom-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .zoom-controls button {
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 5px;
+      width: 26px;
+      height: 26px;
+      cursor: pointer;
+      font-weight: 700;
+      color: #1e293b;
+    }
+
+    .preview-scale-outer {
+      display: flex;
+      justify-content: center;
+      width: 100%;
+      padding-bottom: 30px;
+    }
+
+    .preview-scale-inner {
+      transform-origin: top center;
+      transition: transform 0.15s ease;
+    }
+
+    /* =================================================
+       A4 COVER PAGE CANVAS (Exact 794px x 1123px @ 96dpi)
+       ================================================= */
+    .a4-page {
+      width: 794px;
+      height: 1123px;
+      background: #ffffff;
+      color: var(--theme-text);
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 18px 45px rgba(15, 23, 42, 0.22);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* Inner layout wrapper */
+    .page-content {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 58px 62px 48px;
+    }
+
+    /* ---------- TEMPLATE 1: Classic Academic Border ---------- */
+    .tpl-classic .frame-outer {
+      position: absolute;
+      inset: 24px;
+      border: 3px solid var(--theme-primary);
+      pointer-events: none;
+      z-index: 1;
+    }
+    .tpl-classic .frame-inner {
+      position: absolute;
+      inset: 31px;
+      border: 1.5px solid var(--theme-accent);
+      pointer-events: none;
+      z-index: 1;
+    }
+    .tpl-classic .corner {
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      border: 4px solid var(--theme-accent);
+      z-index: 2;
+      pointer-events: none;
+    }
+    .tpl-classic .corner.tl { top: 20px; left: 20px; border-right: none; border-bottom: none; }
+    .tpl-classic .corner.tr { top: 20px; right: 20px; border-left: none; border-bottom: none; }
+    .tpl-classic .corner.bl { bottom: 20px; left: 20px; border-right: none; border-top: none; }
+    .tpl-classic .corner.br { bottom: 20px; right: 20px; border-left: none; border-top: none; }
+
+    /* ---------- TEMPLATE 2: Modern Sidebar Accent ---------- */
+    .tpl-modern .sidebar-strip {
+      position: absolute;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 34px;
+      background: var(--theme-primary);
+      z-index: 1;
+    }
+    .tpl-modern .sidebar-gold {
+      position: absolute;
+      top: 0;
+      left: 34px;
+      bottom: 0;
+      width: 6px;
+      background: var(--theme-accent);
+      z-index: 1;
+    }
+    .tpl-modern .top-bar {
+      position: absolute;
+      top: 0;
+      left: 40px;
+      right: 0;
+      height: 12px;
+      background: var(--theme-soft);
+      border-bottom: 1px solid #e2e8f0;
+      z-index: 1;
+    }
+    .tpl-modern .page-content {
+      padding: 58px 58px 46px 86px;
+    }
+    .tpl-modern .institution-header {
+      text-align: left;
+      border-bottom: 2px solid var(--theme-accent);
+      padding-bottom: 22px;
+    }
+    .tpl-modern .logos-row {
+      justify-content: flex-start;
+    }
+    .tpl-modern .doc-type-badge {
+      align-self: flex-start;
+      border-radius: 4px;
+    }
+    .tpl-modern .title-block {
+      text-align: left;
+      border-left: 5px solid var(--theme-primary);
+      padding-left: 20px;
+      background: var(--theme-soft);
+      padding-top: 22px;
+      padding-bottom: 22px;
+      padding-right: 20px;
+    }
+    .tpl-modern .course-block {
+      text-align: left;
+    }
+
+    /* ---------- TEMPLATE 3: Executive Minimal ---------- */
+    .tpl-minimal .top-accent-block {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 16px;
+      background: linear-gradient(90deg, var(--theme-primary) 0%, var(--theme-primary) 72%, var(--theme-accent) 72%, var(--theme-accent) 100%);
+      z-index: 1;
+    }
+    .tpl-minimal .bottom-accent-block {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 10px;
+      background: var(--theme-primary);
+      z-index: 1;
+    }
+    .tpl-minimal .page-content {
+      padding: 64px 66px 50px;
+    }
+    .tpl-minimal .institution-header {
+      border-bottom: 1.5px solid #cbd5e1;
+      padding-bottom: 22px;
+    }
+    .tpl-minimal .meta-card {
+      background: transparent;
+      border: none;
+      border-top: 2px solid var(--theme-primary);
+      border-radius: 0;
+      padding: 18px 8px 6px;
+    }
+
+    /* Shared Inner Components */
+    .institution-header {
+      text-align: center;
+    }
+
+    .logos-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 34px;
+      margin-bottom: 18px;
+    }
+
+    .logo-slot {
+      width: 104px;
+      height: 104px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .logo-slot img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+
+    .inst-name {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 32px;
+      font-weight: 800;
+      color: var(--theme-primary);
+      letter-spacing: 0.3px;
+      line-height: 1.18;
+      text-transform: uppercase;
+    }
+
+    .inst-sub {
+      font-family: 'Merriweather', Georgia, serif;
+      font-size: 13.5px;
+      font-style: italic;
+      color: var(--theme-muted);
+      margin-top: 6px;
+    }
+
+    .inst-dept {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--theme-primary);
+      margin-top: 12px;
+      letter-spacing: 0.3px;
+    }
+
+    .inst-program {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--theme-muted);
+      margin-top: 4px;
+    }
+
+    .header-divider {
+      width: 140px;
+      height: 2.5px;
+      background: var(--theme-accent);
+      margin: 18px auto 0;
+    }
+    .tpl-modern .header-divider {
+      display: none;
+    }
+
+    /* Center Hero Block */
+    .center-block {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 22px;
+      margin: 18px 0;
+    }
+    .tpl-modern .center-block {
+      align-items: stretch;
+    }
+
+    .doc-type-badge {
+      display: inline-block;
+      background: var(--theme-primary);
+      color: #ffffff;
+      padding: 8px 26px;
+      font-size: 13.5px;
+      font-weight: 700;
+      letter-spacing: 2.2px;
+      text-transform: uppercase;
+      border-radius: 30px;
+      border: 1.5px solid var(--theme-accent);
+    }
+
+    .title-block {
+      width: 100%;
+      text-align: center;
+      padding: 12px 10px;
+    }
+
+    .topic-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+      color: var(--theme-accent);
+      margin-bottom: 10px;
+    }
+
+    .assignment-title {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 27px;
+      font-weight: 700;
+      color: var(--theme-primary);
+      line-height: 1.32;
+      word-break: break-word;
+    }
+
+    .assignment-subtitle {
+      font-family: 'Merriweather', Georgia, serif;
+      font-size: 14px;
+      color: var(--theme-muted);
+      margin-top: 10px;
+      line-height: 1.5;
+    }
+
+    .course-block {
+      width: 100%;
+      text-align: center;
+      padding: 12px 20px;
+      border-top: 1px solid #e2e8f0;
+      border-bottom: 1px solid #e2e8f0;
+      background: var(--theme-soft);
+    }
+
+    .course-line {
+      font-size: 14px;
+      color: var(--theme-text);
+      margin: 4px 0;
+    }
+
+    .course-line strong {
+      color: var(--theme-primary);
+      font-weight: 700;
+    }
+
+    /* Submitted To & By Grid */
+    .submission-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      width: 100%;
+      margin-top: 12px;
+    }
+
+    .meta-card {
+      background: var(--theme-soft);
+      border: 1px solid #dce3ec;
+      border-top: 4px solid var(--theme-primary);
+      border-radius: 6px;
+      padding: 18px 20px;
+    }
+
+    .meta-card.teacher-card {
+      border-top-color: var(--theme-accent);
+    }
+
+    .meta-card-heading {
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1.6px;
+      color: var(--theme-primary);
+      margin-bottom: 12px;
+      padding-bottom: 6px;
+      border-bottom: 1px dashed #cbd5e1;
+    }
+
+    .meta-name {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--theme-primary);
+      margin-bottom: 6px;
+      line-height: 1.3;
+    }
+
+    .meta-row {
+      font-size: 12.8px;
+      color: var(--theme-text);
+      line-height: 1.65;
+    }
+
+    .meta-row .lbl {
+      font-weight: 600;
+      color: var(--theme-muted);
+      display: inline-block;
+      min-width: 78px;
+    }
+
+    .teacher-detail {
+      font-size: 13px;
+      color: var(--theme-text);
+      line-height: 1.58;
+    }
+
+    /* Footer */
+    .page-footer {
+      text-align: center;
+      margin-top: 18px;
+    }
+
+    .date-pill {
+      display: inline-block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--theme-primary);
+      padding: 7px 22px;
+      border: 1.5px solid var(--theme-accent);
+      border-radius: 30px;
+      background: #fff;
+      margin-bottom: 16px;
+    }
+
+    .campus-footer {
+      border-top: 1px solid #cbd5e1;
+      padding-top: 10px;
+      font-size: 10.5px;
+      color: #64748b;
+      letter-spacing: 0.25px;
+      line-height: 1.5;
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background: #0f172a;
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+      opacity: 0;
+      transform: translateY(15px);
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 9999;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Responsive Mobile Layout */
+    @media (max-width: 1024px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+      .controls-panel,
+      .preview-pane {
+        height: auto;
+        overflow: visible;
+      }
+      .controls-panel {
+        border-right: none;
+        border-bottom: 1px solid var(--ui-border);
+      }
+    }
+
+    /* Native Browser Print-to-PDF Styling */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 0;
+      }
+      body {
+        background: #fff !important;
+      }
+      .app-header,
+      .controls-panel,
+      .preview-toolbar,
+      .toast {
+        display: none !important;
+      }
+      .workspace {
+        display: block !important;
+      }
+      .preview-pane {
+        padding: 0 !important;
+        height: auto !important;
+        background: #fff !important;
+        overflow: visible !important;
+      }
+      .preview-scale-outer {
+        padding: 0 !important;
+        display: block !important;
+      }
+      .preview-scale-inner {
+        transform: none !important;
+      }
+      .a4-page {
+        width: 210mm !important;
+        height: 297mm !important;
+        box-shadow: none !important;
+        margin: 0 !important;
+        page-break-after: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Header Bar -->
+  <header class="app-header">
+    <div class="app-brand">
+      <div class="app-brand-badge">DScE</div>
+      <div>
+        <h1>DScE Cover Page Generator</h1>
+        <p>Dhaka School of Economics • University of Dhaka</p>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <button class="btn btn-pdf" id="btnPdf" onclick="exportFile('pdf')">Download PDF</button>
+      <button class="btn btn-jpg" id="btnJpg" onclick="exportFile('jpg')">Download JPG</button>
+      <button class="btn btn-png" id="btnPng" onclick="exportFile('png')">Download PNG</button>
+      <button class="btn btn-print" onclick="window.print()">Print / Save PDF</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- Left Control Form Panel -->
+    <aside class="controls-panel">
+
+      <!-- Design & Template -->
+      <div class="section-card">
+        <div class="section-title">
+          <span>1. Design & Theme</span>
+          <button type="button" class="btn btn-secondary" style="padding: 3px 8px; font-size: 11px;" onclick="resetAll()">Reset</button>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group full">
+            <label for="templateSelect">Cover Page Template</label>
+            <select id="templateSelect" onchange="updatePreview()">
+              <option value="tpl-classic">Classic Academic Border (Formal)</option>
+              <option value="tpl-modern">Modern Sidebar Accent (Contemporary)</option>
+              <option value="tpl-minimal">Executive Minimal (Clean)</option>
+            </select>
+          </div>
+          <div class="form-group full">
+            <label>Color Palette</label>
+            <div class="theme-swatches">
+              <div class="swatch active" data-theme="navy" onclick="selectTheme('navy', this)">
+                <span class="dot" style="background: linear-gradient(90deg, #0b2c4d 65%, #b8923a 65%);"></span>
+                Navy Gold
+              </div>
+              <div class="swatch" data-theme="green" onclick="selectTheme('green', this)">
+                <span class="dot" style="background: linear-gradient(90deg, #0f3d2e 65%, #c29b38 65%);"></span>
+                DScE Green
+              </div>
+              <div class="swatch" data-theme="burgundy" onclick="selectTheme('burgundy', this)">
+                <span class="dot" style="background: linear-gradient(90deg, #5c1a24 65%, #c59f47 65%);"></span>
+                Burgundy
+              </div>
+              <div class="swatch" data-theme="slate" onclick="selectTheme('slate', this)">
+                <span class="dot" style="background: linear-gradient(90deg, #1e293b 65%, #64748b 65%);"></span>
+                Monochrome
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Logo Uploader (Both Default URLs On & Replaceable) -->
+      <div class="section-card">
+        <div class="section-title">2. Institutional Logos (Both Default)</div>
+        <div class="upload-box">
+          <div class="file-input-wrap">
+            <label class="file-btn" for="duLogoUpload">Change DU Logo</label>
+            <input class="file-input-hidden" type="file" id="duLogoUpload" accept="image/*" onchange="handleLogoUpload(event, 'du')" />
+            <button type="button" class="btn btn-secondary" style="padding: 6px 9px; font-size: 11px;" onclick="resetLogo('du')">Default DU</button>
+          </div>
+          <div class="file-input-wrap">
+            <label class="file-btn" style="background:#334155;" for="dsceLogoUpload">Change DScE Logo</label>
+            <input class="file-input-hidden" type="file" id="dsceLogoUpload" accept="image/*" onchange="handleLogoUpload(event, 'dsce')" />
+            <button type="button" class="btn btn-secondary" style="padding: 6px 9px; font-size: 11px;" onclick="resetLogo('dsce')">Default DScE</button>
+          </div>
+          <label class="checkbox-row">
+            <input type="checkbox" id="showDuLogo" checked onchange="updatePreview()" />
+            Show University of Dhaka (DU) logo by default
+          </label>
+          <label class="checkbox-row">
+            <input type="checkbox" id="showDsceLogo" checked onchange="updatePreview()" />
+            Show Dhaka School of Economics (DScE) logo by default
+          </label>
+          <p class="helper-text">
+            Default logos load directly from your provided URLs (with built-in SVG fallback if offline). Anyone can upload custom logos anytime using the buttons above. Note: if a remote image host restricts CORS during JPG/PNG export, use <strong>Print / Save PDF</strong> or upload the image from your device.
+          </p>
+        </div>
+      </div>
+
+      <!-- Department & Program -->
+      <div class="section-card">
+        <div class="section-title">3. Department & Program</div>
+        <div class="form-group">
+          <label for="department">Department</label>
+          <select id="department" onchange="syncCustomDept(); updatePreview();">
+            <option value="Department of Environmental and Resource Economics">Department of Environmental and Resource Economics</option>
+            <option value="Department of Development Economics">Department of Development Economics</option>
+            <option value="Department of Entrepreneurship Economics">Department of Entrepreneurship Economics</option>
+            <option value="CUSTOM">Custom Department...</option>
+          </select>
+        </div>
+        <div class="form-group" id="customDeptWrap" style="display:none;">
+          <label for="customDept">Custom Department Name</label>
+          <input type="text" id="customDept" placeholder="Enter department name" oninput="updatePreview()" />
+        </div>
+        <div class="form-group">
+          <label for="program">Program / Degree</label>
+          <select id="program" onchange="syncCustomProgram(); updatePreview();">
+            <option value="Bachelor of Social Sciences (Honours) in Environmental and Resource Economics">BSS (Honours) in Environmental & Resource Economics</option>
+            <option value="Bachelor of Social Sciences (Honours) in Development Economics">BSS (Honours) in Development Economics</option>
+            <option value="Bachelor of Social Sciences (Honours) in Entrepreneurial Economics">BSS (Honours) in Entrepreneurial Economics</option>
+            <option value="Master of Economics (Environmental Economics)">Master of Economics (Environmental Economics)</option>
+            <option value="Master of Economics (M.Econ) in Development Economics">Master of Economics in Development Economics</option>
+            <option value="Master of Economics (Entrepreneurship Economics)">Master of Economics (Entrepreneurship Economics)</option>
+            <option value="Post Graduate Diploma in Economics">Post Graduate Diploma in Economics</option>
+            <option value="Post Graduate Diploma in Enterprise Development">Post Graduate Diploma in Enterprise Development</option>
+            <option value="CUSTOM">Custom Program...</option>
+          </select>
+        </div>
+        <div class="form-group" id="customProgramWrap" style="display:none;">
+          <label for="customProgram">Custom Program Name</label>
+          <input type="text" id="customProgram" placeholder="e.g., MPhil in Economics" oninput="updatePreview()" />
+        </div>
+      </div>
+
+      <!-- Assignment & Course Details -->
+      <div class="section-card">
+        <div class="section-title">4. Assignment & Course Details</div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="docType">Submission Type</label>
+            <select id="docType" onchange="updatePreview()">
+              <option value="ASSIGNMENT">Assignment</option>
+              <option value="TERM PAPER">Term Paper</option>
+              <option value="RESEARCH REPORT">Research Report</option>
+              <option value="CASE STUDY">Case Study</option>
+              <option value="LAB REPORT">Lab Report</option>
+              <option value="PRESENTATION">Presentation</option>
+              <option value="THESIS / DISSERTATION">Dissertation</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="assignmentNo">Assignment No.</label>
+            <input type="text" id="assignmentNo" value="01" placeholder="e.g., 01 or Midterm" oninput="updatePreview()" />
+          </div>
+          <div class="form-group full">
+            <label for="assignmentTitle">Assignment / Topic Title</label>
+            <textarea id="assignmentTitle" oninput="updatePreview()">Assessing the Economic Impact of Climate Change Adaptation Policies on Agricultural Growth in Bangladesh</textarea>
+          </div>
+          <div class="form-group full">
+            <label for="assignmentSubtitle">Subtitle (Optional)</label>
+            <input type="text" id="assignmentSubtitle" value="An Empirical Review and Policy Perspective" placeholder="Optional subtitle" oninput="updatePreview()" />
+          </div>
+          <div class="form-group">
+            <label for="courseTitle">Course Title</label>
+            <input type="text" id="courseTitle" value="Economics of Climate Change" oninput="updatePreview()" />
+          </div>
+          <div class="form-group">
+            <label for="courseCode">Course Code</label>
+            <input type="text" id="courseCode" value="ERE 402" oninput="updatePreview()" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Submitted To (Faculty) -->
+      <div class="section-card">
+        <div class="section-title">5. Submitted To (Faculty)</div>
+        <div class="form-group">
+          <label for="teacherName">Instructor Name</label>
+          <input type="text" id="teacherName" value="Dr. Example Faculty Name" oninput="updatePreview()" />
+        </div>
+        <div class="form-group">
+          <label for="teacherDesignation">Designation</label>
+          <input type="text" id="teacherDesignation" value="Assistant Professor" oninput="updatePreview()" />
+        </div>
+        <div class="form-group">
+          <label for="teacherDept">Department / Organization</label>
+          <input type="text" id="teacherDept" value="Department of Environmental and Resource Economics" oninput="updatePreview()" />
+        </div>
+        <div class="form-group">
+          <label for="teacherInst">Institution</label>
+          <input type="text" id="teacherInst" value="Dhaka School of Economics (DScE)" oninput="updatePreview()" />
+        </div>
+      </div>
+
+      <!-- Submitted By (Student) -->
+      <div class="section-card">
+        <div class="section-title">6. Submitted By (Student)</div>
+        <div class="form-grid">
+          <div class="form-group full">
+            <label for="studentName">Student Name</label>
+            <input type="text" id="studentName" value="Md. Tanvir Ahmed" oninput="updatePreview()" />
+          </div>
+          <div class="form-group">
+            <label for="studentRoll">Roll / Class ID</label>
+            <input type="text" id="studentRoll" value="04" oninput="updatePreview()" />
+          </div>
+          <div class="form-group">
+            <label for="studentReg">DU Reg. No. (Optional)</label>
+            <input type="text" id="studentReg" value="2022-914-004" placeholder="Leave blank to hide" oninput="updatePreview()" />
+          </div>
+          <div class="form-group">
+            <label for="studentBatch">Batch</label>
+            <input type="text" id="studentBatch" value="10th" oninput="updatePreview()" />
+          </div>
+          <div class="form-group">
+            <label for="studentSemester">Semester</label>
+            <input type="text" id="studentSemester" value="7th" oninput="updatePreview()" />
+          </div>
+          <div class="form-group">
+            <label for="studentSession">Session</label>
+            <input type="text" id="studentSession" value="2022–2023" oninput="updatePreview()" />
+          </div>
+          <div class="form-group">
+            <label for="studentSection">Section (Optional)</label>
+            <input type="text" id="studentSection" value="" placeholder="e.g., A" oninput="updatePreview()" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Submission Date & Export Settings -->
+      <div class="section-card">
+        <div class="section-title">7. Date, Footer & Quality</div>
+        <div class="form-grid">
+          <div class="form-group full">
+            <label for="submissionDate">Date of Submission</label>
+            <input type="date" id="submissionDate" onchange="updatePreview()" />
+          </div>
+          <div class="form-group full">
+            <label for="exportScale">Export Resolution</label>
+            <select id="exportScale">
+              <option value="2">Standard (1588 × 2246 px • ~192 DPI)</option>
+              <option value="3" selected>High Print Quality (2382 × 3369 px • ~288 DPI)</option>
+              <option value="4">Ultra Crisp (3176 × 4492 px • ~384 DPI)</option>
+            </select>
+          </div>
+        </div>
+        <label class="checkbox-row">
+          <input type="checkbox" id="showFooterAddress" checked onchange="updatePreview()" />
+          Include official DScE Eskaton Garden address footer
+        </label>
+      </div>
+
+    </aside>
+
+    <!-- Right Live A4 Preview Area -->
+    <section class="preview-pane" id="previewPane">
+      <div class="preview-toolbar">
+        <span><strong>Live A4 Preview</strong> (210 × 297 mm)</span>
+        <div class="zoom-controls">
+          <button type="button" onclick="adjustZoom(-0.08)">−</button>
+          <span id="zoomLabel">70%</span>
+          <button type="button" onclick="adjustZoom(0.08)">+</button>
+          <button type="button" class="btn btn-secondary" style="width:auto; padding:0 8px; font-size:11px;" onclick="fitZoom()">Fit</button>
+        </div>
+      </div>
+
+      <div class="preview-scale-outer" id="scaleOuter">
+        <div class="preview-scale-inner" id="scaleInner">
+
+          <!-- ACTUAL A4 COVER PAGE ELEMENT -->
+          <article class="a4-page tpl-classic" id="coverPage">
+            <!-- Template Decorative Layers -->
+            <div class="frame-outer"></div>
+            <div class="frame-inner"></div>
+            <div class="corner tl"></div>
+            <div class="corner tr"></div>
+            <div class="corner bl"></div>
+            <div class="corner br"></div>
+            <div class="sidebar-strip"></div>
+            <div class="sidebar-gold"></div>
+            <div class="top-bar"></div>
+            <div class="top-accent-block"></div>
+            <div class="bottom-accent-block"></div>
+
+            <!-- Main Cover Page Content -->
+            <div class="page-content">
+              <!-- Header: Both Default Logos (DU + DScE) + Institution Name -->
+              <header class="institution-header">
+                <div class="logos-row">
+                  <div class="logo-slot" id="duLogoSlot"></div>
+                  <div class="logo-slot" id="dsceLogoSlot"></div>
+                </div>
+                <div class="inst-name">Dhaka School of Economics</div>
+                <div class="inst-sub">(Constituent Institution of the University of Dhaka)</div>
+                <div class="inst-dept" id="pvDept">Department of Environmental and Resource Economics</div>
+                <div class="inst-program" id="pvProgram">Bachelor of Social Sciences (Honours) in Environmental and Resource Economics</div>
+                <div class="header-divider"></div>
+              </header>
+
+              <!-- Center: Badge, Title, Course -->
+              <section class="center-block">
+                <div class="doc-type-badge" id="pvDocBadge">ASSIGNMENT — 01</div>
+
+                <div class="title-block">
+                  <div class="topic-label">Topic / Title</div>
+                  <div class="assignment-title" id="pvTitle"></div>
+                  <div class="assignment-subtitle" id="pvSubtitle"></div>
+                </div>
+
+                <div class="course-block">
+                  <div class="course-line"><strong>Course Title:</strong> <span id="pvCourseTitle"></span></div>
+                  <div class="course-line" id="pvCourseCodeRow"><strong>Course Code:</strong> <span id="pvCourseCode"></span></div>
+                </div>
+              </section>
+
+              <!-- Bottom: Submitted To / By + Date + Footer -->
+              <div>
+                <section class="submission-grid">
+                  <!-- Submitted To -->
+                  <div class="meta-card teacher-card">
+                    <div class="meta-card-heading">Submitted To</div>
+                    <div class="meta-name" id="pvTeacherName"></div>
+                    <div class="teacher-detail" id="pvTeacherDesignation"></div>
+                    <div class="teacher-detail" id="pvTeacherDept"></div>
+                    <div class="teacher-detail" id="pvTeacherInst" style="font-weight: 600; margin-top: 2px;"></div>
+                  </div>
+
+                  <!-- Submitted By -->
+                  <div class="meta-card">
+                    <div class="meta-card-heading">Submitted By</div>
+                    <div class="meta-name" id="pvStudentName"></div>
+                    <div class="meta-row" id="rowRoll"><span class="lbl">Roll / ID:</span> <span id="pvStudentRoll"></span></div>
+                    <div class="meta-row" id="rowReg"><span class="lbl">Reg. No.:</span> <span id="pvStudentReg"></span></div>
+                    <div class="meta-row" id="rowBatch"><span class="lbl">Batch:</span> <span id="pvStudentBatch"></span></div>
+                    <div class="meta-row" id="rowSemester"><span class="lbl">Semester:</span> <span id="pvStudentSemester"></span></div>
+                    <div class="meta-row" id="rowSession"><span class="lbl">Session:</span> <span id="pvStudentSession"></span></div>
+                    <div class="meta-row" id="rowSection"><span class="lbl">Section:</span> <span id="pvStudentSection"></span></div>
+                  </div>
+                </section>
+
+                <footer class="page-footer">
+                  <div class="date-pill" id="pvDate">Date of Submission: —</div>
+                  <div class="campus-footer" id="pvFooterAddress">
+                    Bangladesh Economic Association Bhaban, 4/C Eskaton Garden Road, Dhaka-1000, Bangladesh<br />
+                    Website: www.dsce.edu.bd  •  Email: info@dsce.edu.bd
+                  </div>
+                </footer>
+              </div>
+            </div>
+          </article>
+
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast">Ready</div>
+
+  <script>
+    const THEMES = {
+      navy:     { primary: '#0b2c4d', accent: '#b8923a', soft: '#f4f7fb', text: '#1a202c', muted: '#4a5568' },
+      green:    { primary: '#0f3d2e', accent: '#c29b38', soft: '#f3f8f5', text: '#1a202c', muted: '#465850' },
+      burgundy: { primary: '#5c1a24', accent: '#c59f47', soft: '#faf5f6', text: '#1f1a1b', muted: '#5c4b4e' },
+      slate:    { primary: '#1e293b', accent: '#64748b', soft: '#f8fafc', text: '#0f172a', muted: '#475569' }
+    };
+
+    // Direct default logo URLs provided by user
+    const DEFAULT_DU_LOGO_URL = 'https://thumb.wikimedia.org/wikipedia/en/thumb/c/cb/Dhaka_University_logo.svg/960px-Dhaka_University_logo.svg.png?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=thumbnail';
+    const DEFAULT_DSCE_LOGO_URL = 'https://applyingnext.com/assets/dsce-logo.webp';
+
+    const STORAGE_KEY = 'dsce_coverpage_state_v3';
+    let currentTheme = 'navy';
+    let currentZoom = 0.72;
+    let customDuLogoData = null;
+    let customDsceLogoData = null;
+
+    // Built-in SVG fallback matching the exact DU logo (blue/gold shield, flame, shapla, eye 'অ', red ribbon)
+    function getDefaultDuSvg() {
+      return `
+        <svg viewBox="0 0 180 185" width="100" height="103" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="University of Dhaka Logo">
+          <defs>
+            <path id="duTopArc" d="M 48 64 A 42 40 0 0 1 132 64" />
+          </defs>
+          <path d="M36 12 H144 V116 C144 136 112 140 90 156 C68 140 36 136 36 116 Z" fill="#1e1573" stroke="#c39e3c" stroke-width="5"/>
+          <line x1="36" y1="84" x2="144" y2="84" stroke="#c39e3c" stroke-width="3"/>
+          <line x1="90" y1="84" x2="90" y2="152" stroke="#c39e3c" stroke-width="3"/>
+          <text fill="#ffffff" font-family="Noto Sans Bengali, sans-serif" font-size="13" font-weight="700" text-anchor="middle">
+            <textPath href="#duTopArc" startOffset="50%">শিক্ষাই আলো</textPath>
+          </text>
+          <g stroke="#ffffff" stroke-width="2.4" stroke-linecap="round">
+            <line x1="90" y1="73" x2="90" y2="79"/>
+            <line x1="74" y1="54" x2="67" y2="54"/>
+            <line x1="106" y1="54" x2="113" y2="54"/>
+            <line x1="76" y1="43" x2="70" y2="39"/>
+            <line x1="104" y1="43" x2="110" y2="39"/>
+            <line x1="76" y1="64" x2="70" y2="68"/>
+            <line x1="104" y1="64" x2="110" y2="68"/>
+          </g>
+          <path d="M90 32 C98 44 100 56 90 68 C81 56 84 44 90 32 Z" fill="#d91c1c" stroke="#c39e3c" stroke-width="1.8"/>
+          <g fill="#ffffff" stroke="#c39e3c" stroke-width="1.4">
+            <path d="M63 92 L67 109 L63 119 L59 109 Z"/>
+            <path d="M51 98 L62 111 L61 120 L52 112 Z"/>
+            <path d="M75 98 L64 111 L65 120 L74 112 Z"/>
+          </g>
+          <rect x="61.5" y="119" width="3" height="7" fill="#c39e3c"/>
+          <path d="M47 126 Q52 123 57 126 T67 126 T77 126" fill="none" stroke="#ffffff" stroke-width="2.2"/>
+          <path d="M47 131 Q52 128 57 131 T67 131 T77 131" fill="none" stroke="#ffffff" stroke-width="2.2"/>
+          <path d="M95 113 Q117 95 139 113 Q117 131 95 113 Z" fill="#ffffff" stroke="#c39e3c" stroke-width="2.5"/>
+          <circle cx="117" cy="113" r="10.5" fill="#1e1573"/>
+          <text x="117" y="118" text-anchor="middle" fill="#ffffff" font-family="Noto Sans Bengali, sans-serif" font-size="13" font-weight="700">অ</text>
+          <path d="M22 146 L38 158 L26 168 L52 174 C76 182 104 182 128 174 L154 168 L142 158 L158 146 L132 152 C104 161 76 161 48 152 Z" fill="#c91818" stroke="#c39e3c" stroke-width="2.2"/>
+          <text x="90" y="170" text-anchor="middle" fill="#ffffff" font-family="Noto Sans Bengali, sans-serif" font-size="13.5" font-weight="700">ঢাকা বিশ্ববিদ্যালয়</text>
+        </svg>`;
+    }
+
+    // Built-in SVG fallback matching the exact DScE logo (blue rounded rect, gold border, book, nib, flame)
+    function getDefaultDsceSvg() {
+      return `
+        <svg viewBox="0 0 150 185" width="84" height="104" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Dhaka School of Economics Logo">
+          <defs>
+            <path id="dsceTopArc" d="M 18 58 A 62 56 0 0 1 132 58" />
+            <path id="dsceBotArc" d="M 18 142 A 64 56 0 0 0 132 142" />
+          </defs>
+          <rect x="6" y="6" width="138" height="173" rx="22" ry="22" fill="#23227a" stroke="#b5a03a" stroke-width="9"/>
+          <text fill="#ffffff" font-family="Inter, Arial, sans-serif" font-size="10.2" font-weight="700" text-anchor="middle">
+            <textPath href="#dsceTopArc" startOffset="50%">In Search of Causes of Things</textPath>
+          </text>
+          <g stroke="#d1d5db" stroke-width="1.8" stroke-linecap="round">
+            <line x1="62" y1="42" x2="55" y2="39"/>
+            <line x1="61" y1="48" x2="54" y2="48"/>
+            <line x1="62" y1="53" x2="55" y2="56"/>
+            <line x1="88" y1="42" x2="95" y2="39"/>
+            <line x1="89" y1="48" x2="96" y2="48"/>
+            <line x1="88" y1="53" x2="95" y2="56"/>
+          </g>
+          <path d="M75 30 C82 40 83 49 75 56 C67 49 68 40 75 30 Z" fill="#f26522" stroke="#c7b25a" stroke-width="1.2"/>
+          <path d="M32 62 Q54 58 75 68 Q96 58 118 62 V136 Q96 132 75 144 Q54 132 32 136 Z" fill="#ffffff" stroke="#b5a03a" stroke-width="2.5"/>
+          <path d="M38 66 Q56 63 75 72 Q94 63 112 66" fill="none" stroke="#b5a03a" stroke-width="1.2"/>
+          <path d="M75 72 L91 108 L86 132 H64 L59 108 Z" fill="#ffffff" stroke="#a3913d" stroke-width="2.2"/>
+          <line x1="75" y1="72" x2="75" y2="100" stroke="#a3913d" stroke-width="2"/>
+          <circle cx="75" cy="100" r="3" fill="#a3913d"/>
+          <text fill="#ffffff" font-family="Inter, Arial, sans-serif" font-size="10.2" font-weight="700" text-anchor="middle">
+            <textPath href="#dsceBotArc" startOffset="50%">Dhaka School of Economics</textPath>
+          </text>
+        </svg>`;
+    }
+
+    function showToast(msg, duration = 2600) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.remove('show'), duration);
+    }
+
+    function selectTheme(themeKey, el) {
+      currentTheme = themeKey;
+      document.querySelectorAll('.swatch').forEach(s => s.classList.remove('active'));
+      if (el) el.classList.add('active');
+
+      const t = THEMES[themeKey] || THEMES.navy;
+      const root = document.documentElement;
+      root.style.setProperty('--theme-primary', t.primary);
+      root.style.setProperty('--theme-accent', t.accent);
+      root.style.setProperty('--theme-soft', t.soft);
+      root.style.setProperty('--theme-text', t.text);
+      root.style.setProperty('--theme-muted', t.muted);
+
+      saveState();
+    }
+
+    function setSlotLogo(slotEl, customData, defaultUrl, fallbackSvgFn, altText) {
+      slotEl.innerHTML = '';
+      if (customData) {
+        const img = document.createElement('img');
+        img.src = customData;
+        img.alt = altText;
+        slotEl.appendChild(img);
+        return;
+      }
+
+      // First try with CORS enabled (best for html2canvas PDF/JPG export)
+      const img = document.createElement('img');
+      img.alt = altText;
+      img.crossOrigin = 'anonymous';
+      img.referrerPolicy = 'no-referrer';
+
+      let retriedWithoutCors = false;
+      img.onerror = function () {
+        if (!retriedWithoutCors) {
+          // Retry without crossOrigin so the real logo displays in preview & Print/Save PDF
+          retriedWithoutCors = true;
+          const imgPlain = document.createElement('img');
+          imgPlain.alt = altText;
+          imgPlain.referrerPolicy = 'no-referrer';
+          imgPlain.onerror = function () {
+            slotEl.innerHTML = fallbackSvgFn();
+          };
+          imgPlain.src = defaultUrl;
+          slotEl.innerHTML = '';
+          slotEl.appendChild(imgPlain);
+        } else {
+          slotEl.innerHTML = fallbackSvgFn();
+        }
+      };
+
+      img.src = defaultUrl;
+      slotEl.appendChild(img);
+    }
+
+    function renderLogos() {
+      const duSlot = document.getElementById('duLogoSlot');
+      const dsceSlot = document.getElementById('dsceLogoSlot');
+      const showDu = document.getElementById('showDuLogo').checked;
+      const showDsce = document.getElementById('showDsceLogo').checked;
+
+      if (showDu) {
+        duSlot.style.display = 'flex';
+        setSlotLogo(duSlot, customDuLogoData, DEFAULT_DU_LOGO_URL, getDefaultDuSvg, 'University of Dhaka Logo');
+      } else {
+        duSlot.style.display = 'none';
+      }
+
+      if (showDsce) {
+        dsceSlot.style.display = 'flex';
+        setSlotLogo(dsceSlot, customDsceLogoData, DEFAULT_DSCE_LOGO_URL, getDefaultDsceSvg, 'Dhaka School of Economics Logo');
+      } else {
+        dsceSlot.style.display = 'none';
+      }
+    }
+
+    function handleLogoUpload(event, target) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        if (target === 'du') {
+          customDuLogoData = e.target.result;
+          document.getElementById('showDuLogo').checked = true;
+          showToast('Custom DU logo updated!');
+        } else {
+          customDsceLogoData = e.target.result;
+          document.getElementById('showDsceLogo').checked = true;
+          showToast('Custom DScE logo updated!');
+        }
+        renderLogos();
+        saveState();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function resetLogo(target) {
+      if (target === 'du') {
+        customDuLogoData = null;
+        document.getElementById('duLogoUpload').value = '';
+        document.getElementById('showDuLogo').checked = true;
+        showToast('Restored default DU logo.');
+      } else {
+        customDsceLogoData = null;
+        document.getElementById('dsceLogoUpload').value = '';
+        document.getElementById('showDsceLogo').checked = true;
+        showToast('Restored default DScE logo.');
+      }
+      renderLogos();
+      saveState();
+    }
+
+    function syncCustomDept() {
+      const isCustom = document.getElementById('department').value === 'CUSTOM';
+      document.getElementById('customDeptWrap').style.display = isCustom ? 'block' : 'none';
+    }
+
+    function syncCustomProgram() {
+      const isCustom = document.getElementById('program').value === 'CUSTOM';
+      document.getElementById('customProgramWrap').style.display = isCustom ? 'block' : 'none';
+    }
+
+    function formatDisplayDate(isoDate) {
+      if (!isoDate) return '';
+      const parts = isoDate.split('-');
+      if (parts.length !== 3) return isoDate;
+      const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+      return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'long', year: 'numeric' });
+    }
+
+    function toggleRow(rowId, valId, value) {
+      const row = document.getElementById(rowId);
+      const val = (value || '').trim();
+      if (val) {
+        row.style.display = 'block';
+        document.getElementById(valId).textContent = val;
+      } else {
+        row.style.display = 'none';
+      }
+    }
+
+    function updatePreview() {
+      const page = document.getElementById('coverPage');
+      const tpl = document.getElementById('templateSelect').value;
+      page.className = `a4-page ${tpl}`;
+
+      // Toggle template-specific decorations
+      const isClassic = tpl === 'tpl-classic';
+      const isModern = tpl === 'tpl-modern';
+      const isMinimal = tpl === 'tpl-minimal';
+
+      page.querySelectorAll('.frame-outer, .frame-inner, .corner').forEach(el => el.style.display = isClassic ? 'block' : 'none');
+      page.querySelectorAll('.sidebar-strip, .sidebar-gold, .top-bar').forEach(el => el.style.display = isModern ? 'block' : 'none');
+      page.querySelectorAll('.top-accent-block, .bottom-accent-block').forEach(el => el.style.display = isMinimal ? 'block' : 'none');
+
+      // Department & Program
+      const deptSel = document.getElementById('department').value;
+      document.getElementById('pvDept').textContent = deptSel === 'CUSTOM'
+        ? (document.getElementById('customDept').value.trim() || 'Department Name')
+        : deptSel;
+
+      const progSel = document.getElementById('program').value;
+      document.getElementById('pvProgram').textContent = progSel === 'CUSTOM'
+        ? (document.getElementById('customProgram').value.trim() || 'Academic Program')
+        : progSel;
+
+      // Badge & Title
+      const docType = document.getElementById('docType').value;
+      const no = document.getElementById('assignmentNo').value.trim();
+      document.getElementById('pvDocBadge').textContent = no ? `${docType} — ${no}` : docType;
+
+      document.getElementById('pvTitle').textContent =
+        document.getElementById('assignmentTitle').value.trim() || 'Untitled Assignment';
+
+      const sub = document.getElementById('assignmentSubtitle').value.trim();
+      const pvSub = document.getElementById('pvSubtitle');
+      pvSub.textContent = sub;
+      pvSub.style.display = sub ? 'block' : 'none';
+
+      // Course
+      document.getElementById('pvCourseTitle').textContent =
+        document.getElementById('courseTitle').value.trim() || '—';
+      const code = document.getElementById('courseCode').value.trim();
+      document.getElementById('pvCourseCodeRow').style.display = code ? 'block' : 'none';
+      document.getElementById('pvCourseCode').textContent = code;
+
+      // Submitted To
+      document.getElementById('pvTeacherName').textContent =
+        document.getElementById('teacherName').value.trim() || 'Instructor Name';
+      document.getElementById('pvTeacherDesignation').textContent =
+        document.getElementById('teacherDesignation').value.trim();
+      document.getElementById('pvTeacherDept').textContent =
+        document.getElementById('teacherDept').value.trim();
+      document.getElementById('pvTeacherInst').textContent =
+        document.getElementById('teacherInst').value.trim();
+
+      // Submitted By
+      document.getElementById('pvStudentName').textContent =
+        document.getElementById('studentName').value.trim() || 'Student Name';
+      toggleRow('rowRoll', 'pvStudentRoll', document.getElementById('studentRoll').value);
+      toggleRow('rowReg', 'pvStudentReg', document.getElementById('studentReg').value);
+      toggleRow('rowBatch', 'pvStudentBatch', document.getElementById('studentBatch').value);
+      toggleRow('rowSemester', 'pvStudentSemester', document.getElementById('studentSemester').value);
+      toggleRow('rowSession', 'pvStudentSession', document.getElementById('studentSession').value);
+      toggleRow('rowSection', 'pvStudentSection', document.getElementById('studentSection').value);
+
+      // Date & Footer
+      const formattedDate = formatDisplayDate(document.getElementById('submissionDate').value);
+      const pvDate = document.getElementById('pvDate');
+      pvDate.textContent = formattedDate ? `Date of Submission: ${formattedDate}` : 'Date of Submission: —';
+
+      document.getElementById('pvFooterAddress').style.visibility =
+        document.getElementById('showFooterAddress').checked ? 'visible' : 'hidden';
+
+      renderLogos();
+      saveState();
+    }
+
+    /* Zoom / Scaling */
+    function applyZoom() {
+      const inner = document.getElementById('scaleInner');
+      const outer = document.getElementById('scaleOuter');
+      inner.style.transform = `scale(${currentZoom})`;
+      outer.style.height = `${Math.round(1123 * currentZoom + 24)}px`;
+      document.getElementById('zoomLabel').textContent = `${Math.round(currentZoom * 100)}%`;
+    }
+
+    function adjustZoom(delta) {
+      currentZoom = Math.min(1.1, Math.max(0.35, +(currentZoom + delta).toFixed(2)));
+      applyZoom();
+    }
+
+    function fitZoom() {
+      const paneWidth = document.getElementById('previewPane').clientWidth - 48;
+      currentZoom = Math.min(0.92, Math.max(0.38, +(paneWidth / 794).toFixed(2)));
+      applyZoom();
+    }
+
+    /* Off-screen Unscaled Capture for Pixel-Perfect PDF / JPG / PNG */
+    async function captureA4Canvas() {
+      const scale = parseInt(document.getElementById('exportScale').value, 10) || 3;
+      const original = document.getElementById('coverPage');
+
+      // Wait for Google Fonts to finish loading
+      if (document.fonts && document.fonts.ready) {
+        await document.fonts.ready;
+      }
+
+      // Clone cover page into an unscaled off-screen wrapper to prevent CSS transform clipping
+      const holder = document.createElement('div');
+      holder.style.position = 'fixed';
+      holder.style.left = '-10000px';
+      holder.style.top = '0';
+      holder.style.width = '794px';
+      holder.style.height = '1123px';
+      holder.style.zIndex = '-1';
+      holder.style.background = '#ffffff';
+
+      const clone = original.cloneNode(true);
+      clone.style.boxShadow = 'none';
+      clone.style.margin = '0';
+      holder.appendChild(clone);
+      document.body.appendChild(holder);
+
+      try {
+        const canvas = await html2canvas(clone, {
+          scale: scale,
+          width: 794,
+          height: 1123,
+          windowWidth: 794,
+          windowHeight: 1123,
+          backgroundColor: '#ffffff',
+          useCORS: true,
+          allowTaint: false,
+          logging: false
+        });
+        return canvas;
+      } finally {
+        document.body.removeChild(holder);
+      }
+    }
+
+    function getSafeFileName() {
+      const roll = document.getElementById('studentRoll').value.trim() || 'Student';
+      const code = document.getElementById('courseCode').value.trim() || 'DScE';
+      return `${code}_Roll-${roll}_CoverPage`.replace(/[^a-zA-Z0-9_-]/g, '_');
+    }
+
+    async function exportFile(format) {
+      const btns = ['btnPdf', 'btnJpg', 'btnPng'].map(id => document.getElementById(id));
+      btns.forEach(b => b.disabled = true);
+      showToast(`Generating high-resolution ${format.toUpperCase()}...`, 10000);
+
+      try {
+        const canvas = await captureA4Canvas();
+        const fileName = getSafeFileName();
+
+        if (format === 'jpg') {
+          const link = document.createElement('a');
+          link.download = `${fileName}.jpg`;
+          link.href = canvas.toDataURL('image/jpeg', 0.96);
+          link.click();
+          showToast('JPG downloaded successfully!');
+        } else if (format === 'png') {
+          const link = document.createElement('a');
+          link.download = `${fileName}.png`;
+          link.href = canvas.toDataURL('image/png');
+          link.click();
+          showToast('PNG downloaded successfully!');
+        } else if (format === 'pdf') {
+          const { jsPDF } = window.jspdf;
+          const doc = new jsPDF({
+            orientation: 'portrait',
+            unit: 'mm',
+            format: 'a4'
+          });
+          const imgData = canvas.toDataURL('image/jpeg', 0.97);
+          doc.addImage(imgData, 'JPEG', 0, 0, 210, 297);
+          doc.save(`${fileName}.pdf`);
+          showToast('A4 PDF downloaded successfully!');
+        }
+      } catch (err) {
+        console.error(err);
+        showToast('Export blocked by remote image CORS. Use Print / Save PDF or upload logos locally.', 5500);
+      } finally {
+        btns.forEach(b => b.disabled = false);
+      }
+    }
+
+    /* LocalStorage Persistence */
+    const FIELD_IDS = [
+      'templateSelect', 'department', 'customDept', 'program', 'customProgram',
+      'docType', 'assignmentNo', 'assignmentTitle', 'assignmentSubtitle',
+      'courseTitle', 'courseCode', 'teacherName', 'teacherDesignation',
+      'teacherDept', 'teacherInst', 'studentName', 'studentRoll', 'studentReg',
+      'studentBatch', 'studentSemester', 'studentSession', 'studentSection',
+      'submissionDate', 'exportScale'
+    ];
+
+    function saveState() {
+      try {
+        const data = {
+          theme: currentTheme,
+          showDuLogo: document.getElementById('showDuLogo').checked,
+          showDsceLogo: document.getElementById('showDsceLogo').checked,
+          showFooterAddress: document.getElementById('showFooterAddress').checked
+        };
+        FIELD_IDS.forEach(id => { data[id] = document.getElementById(id).value; });
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      } catch (e) { /* Ignore storage quota errors */ }
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return false;
+        const data = JSON.parse(raw);
+        FIELD_IDS.forEach(id => {
+          if (data[id] !== undefined && document.getElementById(id)) {
+            document.getElementById(id).value = data[id];
+          }
+        });
+        if (data.showDuLogo !== undefined) document.getElementById('showDuLogo').checked = data.showDuLogo;
+        if (data.showDsceLogo !== undefined) document.getElementById('showDsceLogo').checked = data.showDsceLogo;
+        if (data.showFooterAddress !== undefined) document.getElementById('showFooterAddress').checked = data.showFooterAddress;
+        if (data.theme && THEMES[data.theme]) {
+          const swatchEl = document.querySelector(`.swatch[data-theme="${data.theme}"]`);
+          selectTheme(data.theme, swatchEl);
+        }
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function resetAll() {
+      localStorage.removeItem(STORAGE_KEY);
+      location.reload();
+    }
+
+    /* Init */
+    window.addEventListener('DOMContentLoaded', () => {
+      const today = new Date().toISOString().split('T')[0];
+      const loaded = loadState();
+      if (!loaded) {
+        document.getElementById('submissionDate').value = today;
+      } else if (!document.getElementById('submissionDate').value) {
+        document.getElementById('submissionDate').value = today;
+      }
+      syncCustomDept();
+      syncCustomProgram();
+      updatePreview();
+      fitZoom();
+    });
+
+    window.addEventListener('resize', fitZoom);
+  </script>
+</body>
+</html>
