@@ -9,11 +9,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Merriweather:ital,wght@0,400;0,700;1,400&family=Noto+Sans+Bengali:wght@500;600;700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
 
-  <!-- Export & AI Libraries -->
+  <!-- Export & AI Libraries (with fallback loaders) -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/4.2.1/jspdf.umd.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/marked@18.4.0/marked.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.5.2/purify.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked@15.0.7/marked.min.js" onerror="var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/marked/15.0.7/marked.min.js';document.head.appendChild(s);"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.4/dist/purify.min.js" onerror="var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.2.4/purify.min.js';document.head.appendChild(s);"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.13.1/mammoth.browser.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/docx@9.21.0/dist/index.iife.min.js"></script>
 
@@ -42,7 +42,6 @@
       background: var(--bg); color: var(--text); min-height: 100vh;
     }
 
-    /* ===== UNIFIED HEADER ===== */
     .topbar {
       background: var(--navy-dark);
       color: #fff;
@@ -80,7 +79,6 @@
     .app-view { display: none; width: 100%; }
     .app-view.active { display: block; }
 
-    /* Shared Buttons */
     .btn {
       border: none; border-radius: 8px; padding: 8px 13px; font-size: 12.5px; font-weight: 600;
       cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
@@ -95,7 +93,6 @@
     .btn-outline { background: #fff; color: var(--navy); border: 1px solid #cbd5e1; }
     .btn-outline:hover { background: #f8fafc; }
 
-    /* ===== COVER PAGE GENERATOR ===== */
     .cover-bar {
       background: #fff; border-bottom: 1px solid var(--border);
       padding: 10px 20px; display: flex; align-items: center; justify-content: space-between;
@@ -166,7 +163,6 @@
     .preview-scale-outer { width: 100%; display: flex; justify-content: center; overflow: hidden; padding-bottom: 24px; }
     .preview-scale-inner { width: 794px; height: 1123px; flex-shrink: 0; transform-origin: top center; }
 
-    /* A4 Page */
     .a4-page {
       width: 794px; height: 1123px; background: #fff; color: var(--theme-text);
       position: relative; overflow: hidden; box-shadow: 0 18px 45px rgba(15,23,42,0.2);
@@ -241,7 +237,6 @@
     .date-pill { display: inline-block; font-size: 13px; font-weight: 600; color: var(--theme-primary); padding: 7px 22px; border: 1.5px solid var(--theme-accent); border-radius: 30px; background: #fff; margin-bottom: 16px; }
     .campus-footer { border-top: 1px solid #cbd5e1; padding-top: 10px; font-size: 10.5px; color: #64748b; line-height: 1.5; }
 
-    /* ===== DIP AI ===== */
     .ai-shell {
       max-width: 1160px; margin: 20px auto 32px; padding: 0 16px;
       display: grid; grid-template-columns: 270px 1fr; gap: 16px;
@@ -343,7 +338,6 @@
     .icon-btn.recording { background: #dc2626; color: #fff; border-color: #dc2626; animation: pulse 1.2s infinite; }
     @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
 
-    /* ===== PORTFOLIO EMBED ===== */
     .portfolio-shell { max-width: 1240px; margin: 18px auto 36px; padding: 0 14px; }
     .portfolio-head {
       display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
@@ -363,7 +357,6 @@
     }
     .toast.show { opacity: 1; transform: translateY(0); }
 
-    /* ===== RESPONSIVE ===== */
     @media (max-width: 1024px) {
       .workspace { grid-template-columns: 1fr; }
       .controls-panel, .preview-pane { height: auto; overflow: visible; }
@@ -381,7 +374,6 @@
       .toast { left: 12px; right: 12px; bottom: 12px; text-align: center; }
     }
 
-    /* ===== PRINT ISOLATION ===== */
     @media print {
       @page { size: A4 portrait; margin: 0; }
       html, body { background: #fff !important; overflow: visible !important; }
@@ -397,7 +389,6 @@
 </head>
 <body>
 
-  <!-- UNIFIED HEADER -->
   <header class="topbar">
     <div class="brand" onclick="switchTab('cover')">
       <div class="brand-mark">DScE</div>
@@ -413,7 +404,6 @@
     </nav>
   </header>
 
-  <!-- ==================== 1. COVER PAGE GENERATOR ==================== -->
   <section id="view-cover" class="app-view active">
     <div class="cover-bar">
       <span class="cover-bar-title">DScE Assignment Cover Page Generator</span>
@@ -631,7 +621,6 @@
     </main>
   </section>
 
-  <!-- ==================== 2. DIP AI ASSISTANT ==================== -->
   <section id="view-dip-ai" class="app-view">
     <div class="ai-shell">
       <aside class="ai-side">
@@ -662,9 +651,10 @@
         <div class="form-group">
           <label for="aiModel">AI Model</label>
           <select id="aiModel">
-            <option value="gemini-helium" selected>Gemini Helium (Smart & Fast)</option>
+            <option value="gemini-2.5-flash" selected>Gemini 2.5 Flash (Recommended)</option>
+            <option value="gemini-2.5-flash-lite">Gemini 2.5 Flash-Lite (Quick)</option>
+            <option value="gemini-helium">Gemini Helium</option>
             <option value="gemini-4-hydrogen">Gemini 4 Hydrogen</option>
-            <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite (Quick)</option>
           </select>
         </div>
 
@@ -728,7 +718,6 @@
     </div>
   </section>
 
-  <!-- ==================== 3. LIVE PORTFOLIO ==================== -->
   <section id="view-portfolio" class="app-view">
     <div class="portfolio-shell">
       <div class="portfolio-head">
@@ -747,10 +736,23 @@
   <div class="toast" id="toast">Ready</div>
 
   <script>
-    /* ===== VERCEL BACKEND ENDPOINT (No API key exposed to visitors!) ===== */
     const DIP_AI_PROXY_URL = '/api/chat';
 
-    /* ===== TAB & TOAST ===== */
+    function renderMarkdown(text) {
+      const raw = String(text || '');
+      if (window.marked && typeof window.marked.parse === 'function') {
+        const html = window.marked.parse(raw);
+        return window.DOMPurify && typeof window.DOMPurify.sanitize === 'function'
+          ? window.DOMPurify.sanitize(html)
+          : html;
+      }
+      return raw
+        .replace(/&/g, '&')
+        .replace(/</g, '<')
+        .replace(/>/g, '>')
+        .replace(/\n/g, '<br>');
+    }
+
     function switchTab(tab) {
       document.querySelectorAll('.app-view').forEach(v => v.classList.remove('active'));
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
@@ -770,7 +772,6 @@
       window.__toastTimer = setTimeout(() => el.classList.remove('show'), duration);
     }
 
-    /* ===== COVER PAGE GENERATOR ===== */
     const THEMES = {
       navy:     { primary: '#0b2c4d', accent: '#b8923a', soft: '#f4f7fb', text: '#1a202c', muted: '#4a5568' },
       green:    { primary: '#0f3d2e', accent: '#c29b38', soft: '#f3f8f5', text: '#1a202c', muted: '#465850' },
@@ -971,7 +972,6 @@
     }
     function resetAll() { localStorage.removeItem(STORAGE_KEY); location.reload(); }
 
-    /* ===== UPGRADED DIP AI ===== */
     const MODE_LABELS = {
       assignment: 'Assignment Solver',
       chat: 'Friendly Chat / Golpo',
@@ -1090,14 +1090,12 @@
         const { jsPDF } = window.jspdf;
         const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
 
-        // Page 1: Cover Page
         const coverCanvas = await captureA4Canvas();
         doc.addImage(coverCanvas.toDataURL('image/jpeg', 0.96), 'JPEG', 0, 0, 210, 297);
 
-        // Render formatted body off-screen (English, Bengali, Headings, Tables)
         const bodyHolder = document.createElement('div');
         bodyHolder.style.cssText = 'position:fixed;left:-10000px;top:0;width:794px;background:#fff;color:#1e293b;padding:56px 64px;font-family:"Inter","Noto Sans Bengali",Arial,sans-serif;font-size:14px;line-height:1.75;z-index:-1;';
-        bodyHolder.innerHTML = DOMPurify.sanitize(marked.parse(markdownText));
+        bodyHolder.innerHTML = renderMarkdown(markdownText);
         bodyHolder.querySelectorAll('h1,h2,h3').forEach(h => { h.style.color = '#0b2c4d'; h.style.margin = '14px 0 8px'; h.style.fontFamily = '"Playfair Display","Noto Sans Bengali",serif'; });
         bodyHolder.querySelectorAll('p,ul,ol').forEach(el => el.style.marginBottom = '10px');
         bodyHolder.querySelectorAll('table').forEach(t => { t.style.borderCollapse = 'collapse'; t.style.width = '100%'; t.style.margin = '12px 0'; t.style.fontSize = '12.5px'; });
@@ -1175,8 +1173,8 @@
       const wrap = document.getElementById('aiMessages');
       const div = document.createElement('div');
       div.className = `msg ${role}`;
-      if (role === 'bot' && window.marked && window.DOMPurify) {
-        div.innerHTML = DOMPurify.sanitize(marked.parse(content));
+      if (role === 'bot') {
+        div.innerHTML = renderMarkdown(content);
         attachBotActions(div, content);
       } else {
         div.textContent = content;
@@ -1247,45 +1245,50 @@
           throw new Error(errData.error?.message || errData.error || `HTTP ${res.status}`);
         }
 
-        const reader = res.body.getReader();
-        const decoder = new TextDecoder();
-        let buffer = '';
+        const contentType = res.headers.get('content-type') || '';
+        if (res.body && contentType.includes('text/event-stream')) {
+          const reader = res.body.getReader();
+          const decoder = new TextDecoder();
+          let buffer = '';
 
-        while (true) {
-          const { value, done } = await reader.read();
-          if (done) break;
-          buffer += decoder.decode(value, { stream: true });
-          const lines = buffer.split('\n');
-          buffer = lines.pop() || '';
-          for (const line of lines) {
-            const trimmed = line.trim();
-            if (!trimmed.startsWith('data:')) continue;
-            const jsonStr = trimmed.slice(5).trim();
-            if (!jsonStr || jsonStr === '[DONE]') continue;
-            try {
-              const chunk = JSON.parse(jsonStr);
-              const piece = chunk.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '';
-              if (piece) {
-                fullReply += piece;
-                contentDiv.innerHTML = DOMPurify.sanitize(marked.parse(fullReply));
-                wrap.scrollTop = wrap.scrollHeight;
-              }
-            } catch (e) {}
+          while (true) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            buffer += decoder.decode(value, { stream: true });
+            const lines = buffer.split('\n');
+            buffer = lines.pop() || '';
+            for (const line of lines) {
+              const trimmed = line.trim();
+              if (!trimmed.startsWith('data:')) continue;
+              const jsonStr = trimmed.slice(5).trim();
+              if (!jsonStr || jsonStr === '[DONE]') continue;
+              try {
+                const chunk = JSON.parse(jsonStr);
+                const piece = chunk.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '';
+                if (piece) {
+                  fullReply += piece;
+                  contentDiv.innerHTML = renderMarkdown(fullReply);
+                  wrap.scrollTop = wrap.scrollHeight;
+                }
+              } catch (e) {}
+            }
           }
+        } else {
+          const data = await res.json();
+          fullReply = data.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '';
         }
 
         if (!fullReply) fullReply = 'No response text received.';
         aiHistory.push({ role: 'model', parts: [{ text: fullReply }] });
-        contentDiv.innerHTML = DOMPurify.sanitize(marked.parse(fullReply));
+        contentDiv.innerHTML = renderMarkdown(fullReply);
         attachBotActions(botDiv, fullReply);
         setAiStatus('Ready');
       } catch (err) {
-        contentDiv.innerHTML = DOMPurify.sanitize(marked.parse(`**Error:** ${err.message}`));
+        contentDiv.innerHTML = renderMarkdown(`**Error:** ${err.message}`);
         setAiStatus('Error');
       } finally { btn.disabled = false; }
     }
 
-    /* ===== INIT ===== */
     window.addEventListener('DOMContentLoaded', () => {
       const today = new Date().toISOString().split('T')[0];
       if (!loadState() || !document.getElementById('submissionDate').value) document.getElementById('submissionDate').value = today;
