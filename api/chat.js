@@ -9,53 +9,58 @@
 
   try {
     const body = await request.json();
-    const fallbackChain = [
-      body.model,
-      "gemini-3.5-flash-lite",
+    const allowedModels = new Set([
+      "gemini-helium",
       "gemini-4-hydrogen",
-      "gemini-helium"
-    ].filter((m, i, arr) => m && arr.indexOf(m) === i);
+      "gemini-3.8-flash",
+      "gemini-3.5-flash-lite",
+      "gemini-3.1-flash-lite"
+    ]);
+    const model = allowedModels.has(body.model) ? body.model : "gemini-helium";
+    const useStream = body.stream !== false;
 
-    let lastStatus = 500;
-    let lastData = "";
+    const endpoint = useStream
+      ? `https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse`
+      : `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
 
-    for (const model of fallbackChain) {
-      const upstreamRes = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "x-goog-api-key": apiKey
-          },
-          body: JSON.stringify({
-            contents: body.contents || [],
-            systemInstruction: body.systemInstruction || undefined,
-            generationConfig: {
-              temperature: typeof body.temperature === "number" ? body.temperature : 0.7,
-              maxOutputTokens: 8192
-            }
-          })
+    const upstreamRes = await fetch(endpoint, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-goog-api-key": apiKey
+      },
+      body: JSON.stringify({
+        contents: body.contents || [],
+        systemInstruction: body.systemInstruction || undefined,
+        generationConfig: {
+          temperature: typeof body.temperature === "number" ? body.temperature : 0.7,
+          maxOutputTokens: 8192
         }
-      );
+      })
+    });
 
-      lastStatus = upstreamRes.status;
-      lastData = await upstreamRes.text();
-
-      if (upstreamRes.ok) {
-        return new Response(lastData, {
-          status: 200,
-          headers: { "Content-Type": "application/json" }
-        });
-      }
-
-      if (lastStatus !== 503 && lastStatus !== 429) {
-        break;
-      }
+    if (!upstreamRes.ok) {
+      const errText = await upstreamRes.text();
+      return new Response(errText, {
+        status: upstreamRes.status,
+        headers: { "Content-Type": "application/json" }
+      });
     }
 
-    return new Response(lastData, {
-      status: lastStatus,
+    if (useStream) {
+      return new Response(upstreamRes.body, {
+        status: 200,
+        headers: {
+          "Content-Type": "text/event-stream; charset=utf-8",
+          "Cache-Control": "no-cache, no-transform",
+          "Connection": "keep-alive"
+        }
+      });
+    }
+
+    const data = await upstreamRes.text();
+    return new Response(data, {
+      status: 200,
       headers: { "Content-Type": "application/json" }
     });
   } catch (err) {

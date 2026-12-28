@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
-  <title>DScE Academic Portal — Cover Page, Portfolio & DIP AI</title>
+  <title>DScE Academic Portal — Cover Page, DIP AI & Portfolio</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -84,13 +84,11 @@
     .btn {
       border: none; border-radius: 8px; padding: 8px 13px; font-size: 12.5px; font-weight: 600;
       cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      font-family: inherit; transition: all 0.18s ease; white-space: nowrap;
+      font-family: inherit; transition: all 0.18s ease; white-space: nowrap; text-decoration: none;
     }
     .btn:disabled { opacity: 0.55; cursor: not-allowed; }
     .btn-primary { background: var(--navy); color: #fff; }
     .btn-primary:hover:not(:disabled) { background: #143f6b; }
-    .btn-gold { background: var(--gold); color: var(--navy-dark); }
-    .btn-gold:hover:not(:disabled) { background: #d4ad45; }
     .btn-pdf { background: #dc2626; color: #fff; }
     .btn-jpg { background: #0284c7; color: #fff; }
     .btn-png { background: #0d9488; color: #fff; }
@@ -247,11 +245,11 @@
     .ai-shell {
       max-width: 1160px; margin: 20px auto 32px; padding: 0 16px;
       display: grid; grid-template-columns: 270px 1fr; gap: 16px;
-      height: calc(100vh - 104px); min-height: 560px;
+      height: calc(100vh - 104px); min-height: 580px;
     }
     .ai-side {
       background: #fff; border: 1px solid var(--border); border-radius: 16px;
-      padding: 16px; display: flex; flex-direction: column; gap: 14px;
+      padding: 16px; display: flex; flex-direction: column; gap: 12px;
       box-shadow: 0 6px 20px rgba(15,23,42,0.04); overflow-y: auto;
     }
     .ai-side-brand { display: flex; align-items: center; gap: 10px; }
@@ -263,10 +261,10 @@
     .ai-side-brand h2 { font-size: 17px; color: var(--navy); }
     .ai-side-brand p { font-size: 11.5px; color: var(--muted); }
 
-    .mode-list { display: flex; flex-direction: column; gap: 6px; }
+    .mode-list { display: flex; flex-direction: column; gap: 5px; }
     .mode-item {
       border: 1px solid var(--border); background: #f8fafc; color: #334155;
-      border-radius: 10px; padding: 9px 11px; text-align: left; font-size: 12.5px; font-weight: 600;
+      border-radius: 9px; padding: 8px 11px; text-align: left; font-size: 12.5px; font-weight: 600;
       cursor: pointer; font-family: inherit; transition: all 0.15s ease;
     }
     .mode-item:hover { background: #eef4fa; border-color: #94a3b8; }
@@ -277,6 +275,7 @@
       display: flex; flex-direction: column; overflow: hidden;
       box-shadow: 0 8px 24px rgba(15,23,42,0.05);
     }
+    .ai-main.dragover { outline: 3px dashed var(--navy); outline-offset: -6px; background: #eff6ff; }
     .ai-topbar {
       padding: 13px 18px; border-bottom: 1px solid var(--border);
       display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #fafcff;
@@ -287,9 +286,7 @@
     .ai-messages {
       flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 14px; background: #f8fafc;
     }
-    .ai-welcome {
-      text-align: center; max-width: 560px; margin: auto; padding: 24px 12px;
-    }
+    .ai-welcome { text-align: center; max-width: 580px; margin: auto; padding: 20px 12px; }
     .ai-welcome h3 { font-family: 'Playfair Display', serif; font-size: 26px; color: var(--navy); margin-bottom: 8px; }
     .ai-welcome p { font-size: 13.5px; color: var(--muted); line-height: 1.6; margin-bottom: 18px; }
     .starter-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; text-align: left; }
@@ -303,17 +300,17 @@
 
     .msg { max-width: 86%; padding: 12px 16px; border-radius: 14px; font-size: 13.8px; line-height: 1.68; word-wrap: break-word; overflow-wrap: anywhere; }
     .msg.user { align-self: flex-end; background: var(--navy); color: #fff; border-bottom-right-radius: 4px; white-space: pre-wrap; }
-    .msg.bot { align-self: flex-start; background: #fff; color: var(--text); border: 1px solid var(--border); border-bottom-left-radius: 4px; max-width: 94%; }
+    .msg.bot { align-self: flex-start; background: #fff; color: var(--text); border: 1px solid var(--border); border-bottom-left-radius: 4px; max-width: 95%; width: 100%; }
     .msg.bot table { border-collapse: collapse; width: 100%; margin: 10px 0; font-size: 12.5px; display: block; overflow-x: auto; }
     .msg.bot th, .msg.bot td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; }
     .msg.bot th { background: #eef2f6; color: var(--navy); }
     .msg.bot h1, .msg.bot h2, .msg.bot h3 { color: var(--navy); margin: 10px 0 6px; }
     .msg.bot ul, .msg.bot ol { padding-left: 20px; margin: 6px 0; }
     .msg.bot pre { background: #0f172a; color: #e2e8f0; padding: 10px; border-radius: 8px; overflow-x: auto; font-size: 12px; margin: 8px 0; }
-    .msg-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; padding-top: 8px; border-top: 1px dashed #cbd5e1; }
+    .msg-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; padding-top: 8px; border-top: 1px dashed #cbd5e1; align-items: center; }
     .msg-actions button {
       font-size: 11px; padding: 4px 9px; border-radius: 6px; border: 1px solid #cbd5e1;
-      background: #f8fafc; color: #1e293b; cursor: pointer; font-weight: 600;
+      background: #f8fafc; color: #1e293b; cursor: pointer; font-weight: 600; font-family: inherit;
     }
     .msg-actions button:hover { background: #e2e8f0; }
 
@@ -331,10 +328,11 @@
     }
     .ai-input-box:focus-within { border-color: var(--navy); background: #fff; }
     .ai-input-box textarea {
-      border: none; background: transparent; box-shadow: none; padding: 4px 4px 8px;
+      border: none; background: transparent; box-shadow: none; padding: 4px 4px 6px;
       min-height: 50px; max-height: 160px; font-size: 13.8px;
     }
     .ai-input-box textarea:focus { box-shadow: none; }
+    .wc-bar { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); padding: 0 4px 6px; }
     .ai-composer-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
     .ai-tools { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .icon-btn {
@@ -344,6 +342,18 @@
     .icon-btn:hover { background: #f1f5f9; }
     .icon-btn.recording { background: #dc2626; color: #fff; border-color: #dc2626; animation: pulse 1.2s infinite; }
     @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
+
+    /* ===== PORTFOLIO EMBED ===== */
+    .portfolio-shell { max-width: 1240px; margin: 18px auto 36px; padding: 0 14px; }
+    .portfolio-head {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+      background: #fff; padding: 12px 16px; border-radius: 12px 12px 0 0;
+      border: 1px solid var(--border); border-bottom: none;
+    }
+    .portfolio-frame {
+      width: 100%; height: 80vh; min-height: 560px; border: 1px solid var(--border);
+      border-radius: 0 0 12px 12px; background: #fff; display: block;
+    }
 
     .toast {
       position: fixed; bottom: 20px; right: 20px; max-width: 90vw;
@@ -360,7 +370,7 @@
       .controls-panel { border-right: none; border-bottom: 2px solid var(--border); }
       .ai-shell { grid-template-columns: 1fr; height: auto; }
       .ai-side { order: 2; }
-      .ai-main { min-height: 540px; max-height: 82vh; }
+      .ai-main { min-height: 540px; max-height: 84vh; }
     }
     @media (max-width: 700px) {
       .topbar { height: auto; padding: 10px 12px; flex-direction: column; align-items: stretch; position: static; }
@@ -383,166 +393,17 @@
       .preview-scale-inner { transform: none !important; width: auto !important; height: auto !important; }
       .a4-page { width: 210mm !important; height: 297mm !important; box-shadow: none !important; margin: 0 !important; }
     }
-    /* ===== EXTRA MOBILE RESPONSIVE FIX (NO CUT-OFF) ===== */
-    html, body {
-      max-width: 100vw;
-      overflow-x: hidden !important;
-    }
-
-    @media (max-width: 768px) {
-      /* Header & Navigation */
-      .topbar {
-        height: auto !important;
-        padding: 10px 12px !important;
-        gap: 10px !important;
-      }
-      .brand-text h1 { font-size: 14px !important; }
-      .brand-text p { font-size: 10px !important; }
-      .nav-links {
-        width: 100% !important;
-        display: grid !important;
-        grid-template-columns: repeat(3, 1fr) !important;
-        gap: 6px !important;
-      }
-      .nav-btn {
-        padding: 8px 4px !important;
-        font-size: 12px !important;
-        white-space: normal !important;
-        text-align: center !important;
-      }
-
-      /* Cover Page Top Bar & Buttons */
-      .cover-bar {
-        padding: 10px 12px !important;
-        flex-direction: column !important;
-        align-items: stretch !important;
-        gap: 8px !important;
-      }
-      .cover-bar-title {
-        text-align: center !important;
-        font-size: 12.5px !important;
-      }
-      .cover-export-group {
-        display: grid !important;
-        grid-template-columns: 1fr 1fr !important;
-        gap: 6px !important;
-        width: 100% !important;
-      }
-      .cover-export-group .btn {
-        width: 100% !important;
-        font-size: 11.5px !important;
-        padding: 8px 6px !important;
-        white-space: normal !important;
-      }
-
-      /* Left Form Panel */
-      .controls-panel {
-        padding: 12px !important;
-        height: auto !important;
-        overflow: visible !important;
-      }
-      .form-grid {
-        grid-template-columns: 1fr !important;
-      }
-      .theme-swatches {
-        grid-template-columns: repeat(2, 1fr) !important;
-      }
-
-      /* Right A4 Preview Pane — Prevent Right/Left Cut-Off */
-      .preview-pane {
-        padding: 12px 8px 24px !important;
-        height: auto !important;
-        width: 100% !important;
-        overflow-x: hidden !important;
-      }
-      .preview-toolbar {
-        flex-direction: column !important;
-        align-items: center !important;
-        text-align: center !important;
-        padding: 8px !important;
-        gap: 6px !important;
-      }
-      .preview-scale-outer {
-        width: 100% !important;
-        max-width: 100vw !important;
-        overflow: hidden !important;
-        display: flex !important;
-        justify-content: center !important;
-      }
-      .preview-scale-inner {
-        transform-origin: top center !important;
-      }
-
-      /* DIP AI Mobile Layout */
-      .ai-shell {
-        margin: 10px auto 20px !important;
-        padding: 0 8px !important;
-        gap: 12px !important;
-        height: auto !important;
-        grid-template-columns: 1fr !important;
-      }
-      .ai-main {
-        min-height: 75vh !important;
-        max-height: none !important;
-        border-radius: 12px !important;
-      }
-      .ai-messages {
-        padding: 12px 10px !important;
-      }
-      .msg {
-        max-width: 95% !important;
-        padding: 10px 12px !important;
-        font-size: 13px !important;
-      }
-      .msg.bot table {
-        display: block !important;
-        width: 100% !important;
-        overflow-x: auto !important;
-        -webkit-overflow-scrolling: touch;
-      }
-      .ai-composer {
-        padding: 10px !important;
-      }
-      .ai-composer-bar {
-        flex-direction: column !important;
-        align-items: stretch !important;
-        gap: 8px !important;
-      }
-      .ai-tools {
-        width: 100% !important;
-        justify-content: space-between !important;
-      }
-      .icon-btn {
-        font-size: 11px !important;
-        padding: 6px 8px !important;
-        flex: 1 1 auto !important;
-        text-align: center !important;
-      }
-      #btnAiSend {
-        width: 100% !important;
-        padding: 10px !important;
-      }
-      .starter-grid {
-        grid-template-columns: 1fr !important;
-      }
-
-      /* Portfolio Iframe */
-      #view-portfolio iframe {
-        height: 75vh !important;
-        min-height: 450px !important;
-      }
-    }
   </style>
 </head>
 <body>
 
-  <!-- UNIFIED CLEAN HEADER -->
+  <!-- UNIFIED HEADER -->
   <header class="topbar">
     <div class="brand" onclick="switchTab('cover')">
       <div class="brand-mark">DScE</div>
       <div class="brand-text">
         <h1>DScE Academic Portal</h1>
-        <p>Cover Page • Portfolio • DIP AI</p>
+        <p>Cover Page • DIP AI • Portfolio</p>
       </div>
     </div>
     <nav class="nav-links" aria-label="Main navigation">
@@ -758,7 +619,7 @@
                     <div class="date-pill" id="pvDate">Date of Submission: —</div>
                     <div class="campus-footer" id="pvFooterAddress">
                       Bangladesh Economic Association Bhaban, 4/C Eskaton Garden Road, Dhaka-1000, Bangladesh<br />
-                      Website: www.dsce.edu.bd  •  Email: info@dsce.edu.bd
+                      Website: www.dsce.edu.bd  •  Email: info@dsce.edu.bd
                     </div>
                   </footer>
                 </div>
@@ -770,7 +631,7 @@
     </main>
   </section>
 
-  <!-- ==================== 2. DIP AI ==================== -->
+  <!-- ==================== 2. DIP AI ASSISTANT ==================== -->
   <section id="view-dip-ai" class="app-view">
     <div class="ai-shell">
       <aside class="ai-side">
@@ -789,10 +650,12 @@
           <div class="mode-list" id="aiModeList">
             <button type="button" class="mode-item active" data-mode="assignment" onclick="setAiMode('assignment', this)">📄 Assignment Solver</button>
             <button type="button" class="mode-item" data-mode="chat" onclick="setAiMode('chat', this)">💬 Friendly Chat / Golpo</button>
+            <button type="button" class="mode-item" data-mode="viva" onclick="setAiMode('viva', this)">🎯 Viva & Quiz Prep</button>
+            <button type="button" class="mode-item" data-mode="reference" onclick="setAiMode('reference', this)">📚 APA 7th / Harvard Refs</button>
             <button type="button" class="mode-item" data-mode="outline" onclick="setAiMode('outline', this)">🗂️ Structured Outline</button>
             <button type="button" class="mode-item" data-mode="summary" onclick="setAiMode('summary', this)">📌 Summarize File / Audio</button>
             <button type="button" class="mode-item" data-mode="bangla" onclick="setAiMode('bangla', this)">🇧🇩 সহজ বাংলায় বোঝাও</button>
-            <button type="button" class="mode-item" data-mode="polish" onclick="setAiMode('polish', this)">✨ Academic Polish</button>
+            <button type="button" class="mode-item" data-mode="polish" onclick="setAiMode('polish', this)">✨ Humanize & Polish</button>
           </div>
         </div>
 
@@ -806,11 +669,11 @@
         </div>
 
         <p style="font-size:11px;color:var(--muted);line-height:1.5;margin-top:auto;">
-          Supports PDF, DOCX, Images, TXT, CSV & Voice. Avoid sharing passwords or sensitive personal IDs.
+          Drag & drop PDF, DOCX, Images, TXT, CSV or record voice. Click <strong>Full PDF</strong> on any answer to combine it with your Cover Page!
         </p>
       </aside>
 
-      <div class="ai-main">
+      <div class="ai-main" id="aiMainDrop">
         <div class="ai-topbar">
           <div class="ai-topbar-left"><span class="status-dot"></span> DIP AI <span id="aiModeBadge" style="font-size:11.5px;color:var(--muted);font-weight:500;">• Assignment Solver</span></div>
           <span id="aiStatus" style="font-size:12px;color:var(--muted);">Ready</span>
@@ -819,19 +682,19 @@
         <div class="ai-messages" id="aiMessages">
           <div class="ai-welcome" id="aiWelcome">
             <h3>Hello! I'm DIP AI</h3>
-            <p>Ask me anything, have a friendly chat (গল্প করা), upload PDF/DOCX/images/notes, or use your voice to solve any DScE assignment in seconds.</p>
+            <p>গল্প করুন, ফাইল বা ভয়েস দিন, আর যেকোনো অ্যাসাইনমেন্ট এক ক্লিকে Cover Page সহ সম্পূর্ণ PDF বানিয়ে নিন।</p>
             <div class="starter-grid">
               <div class="starter-card" onclick="useStarter('assignment', 'Write a well-structured university assignment on Fiscal Policy and Inflation in Bangladesh with headings, tables, and conclusion.')">
-                <strong>Solve an Assignment</strong><span>Full structured essay with tables</span>
+                <strong>Solve an Assignment</strong><span>Full essay + One-click Cover & Body PDF</span>
+              </div>
+              <div class="starter-card" onclick="useStarter('viva', 'Create 8 likely viva questions with model answers and 8 MCQs on Monetary Policy in Bangladesh.')">
+                <strong>Viva & Quiz Prep</strong><span>Model answers + MCQ answer key</span>
+              </div>
+              <div class="starter-card" onclick="useStarter('reference', 'Format these references in both APA 7th Edition and Harvard style: Bangladesh Bank Annual Report 2024; Mankiw Principles of Economics 9th edition.')">
+                <strong>APA / Harvard References</strong><span>Clean academic bibliography</span>
               </div>
               <div class="starter-card" onclick="useStarter('chat', 'Hey DIP AI! Kemon acho? Cholo ektu golpo kori.')">
                 <strong>Friendly Chat / Golpo</strong><span>Casual talk in Bengali or English</span>
-              </div>
-              <div class="starter-card" onclick="useStarter('bangla', 'Explain Monetary Policy tools of Bangladesh Bank in easy Bengali with real-life examples.')">
-                <strong>Easy Bengali Explain</strong><span>Clear concepts for exam prep</span>
-              </div>
-              <div class="starter-card" onclick="useStarter('outline', 'Create a detailed assignment outline on Sustainable Development Goals (SDGs) and Bangladesh.')">
-                <strong>Create an Outline</strong><span>Smart structure & key points</span>
               </div>
             </div>
           </div>
@@ -841,7 +704,11 @@
 
         <div class="ai-composer">
           <div class="ai-input-box">
-            <textarea id="aiPrompt" placeholder="Ask DIP AI anything or drop a topic, file, or voice note..."></textarea>
+            <textarea id="aiPrompt" placeholder="Ask DIP AI anything, drop a file, or use your voice..."></textarea>
+            <div class="wc-bar">
+              <span id="promptWordCount">0 words</span>
+              <span>Ctrl + Enter to send</span>
+            </div>
             <div class="ai-composer-bar">
               <div class="ai-tools">
                 <label class="icon-btn" for="aiFileInput" title="Attach file">📎 Attach</label>
@@ -861,18 +728,18 @@
     </div>
   </section>
 
-  <!-- ==================== 3. CREATOR PORTFOLIO (LIVE VERCEL EMBED) ==================== -->
+  <!-- ==================== 3. LIVE PORTFOLIO ==================== -->
   <section id="view-portfolio" class="app-view">
-    <div style="max-width:1200px;margin:16px auto 32px;padding:0 14px;">
-      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;background:#fff;padding:12px 16px;border-radius:12px 12px 0 0;border:1px solid #e2e8f0;border-bottom:none;">
+    <div class="portfolio-shell">
+      <div class="portfolio-head">
         <strong style="color:#0b2c4d;font-size:14.5px;">My Portfolio (Live from Vercel)</strong>
-        <a href="https://potfolio-five-smoky.vercel.app" target="_blank" rel="noopener" class="btn btn-primary" style="text-decoration:none;">Open Full Portfolio ↗</a>
+        <a href="https://potfolio-five-smoky.vercel.app" target="_blank" rel="noopener" class="btn btn-primary">Open Full Portfolio ↗</a>
       </div>
       <iframe
         src="https://potfolio-five-smoky.vercel.app"
         title="Creator Portfolio"
         loading="lazy"
-        style="width:100%;height:78vh;min-height:540px;border:1px solid #e2e8f0;border-radius:0 0 12px 12px;background:#fff;">
+        class="portfolio-frame">
       </iframe>
     </div>
   </section>
@@ -880,14 +747,10 @@
   <div class="toast" id="toast">Ready</div>
 
   <script>
-    /* =====================================================================
-       1. VERCEL SERVERLESS PROXY CONFIG
-    ===================================================================== */
+    /* ===== VERCEL BACKEND ENDPOINT (No API key exposed to visitors!) ===== */
     const DIP_AI_PROXY_URL = '/api/chat';
 
-    /* =====================================================================
-       2. TAB NAVIGATION & TOAST
-    ===================================================================== */
+    /* ===== TAB & TOAST ===== */
     function switchTab(tab) {
       document.querySelectorAll('.app-view').forEach(v => v.classList.remove('active'));
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
@@ -907,9 +770,7 @@
       window.__toastTimer = setTimeout(() => el.classList.remove('show'), duration);
     }
 
-    /* =====================================================================
-       3. COVER PAGE GENERATOR
-    ===================================================================== */
+    /* ===== COVER PAGE GENERATOR ===== */
     const THEMES = {
       navy:     { primary: '#0b2c4d', accent: '#b8923a', soft: '#f4f7fb', text: '#1a202c', muted: '#4a5568' },
       green:    { primary: '#0f3d2e', accent: '#c29b38', soft: '#f3f8f5', text: '#1a202c', muted: '#465850' },
@@ -918,7 +779,7 @@
     };
     const DEFAULT_DU_LOGO_URL = 'https://thumb.wikimedia.org/wikipedia/en/thumb/c/cb/Dhaka_University_logo.svg/960px-Dhaka_University_logo.svg.png?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=thumbnail';
     const DEFAULT_DSCE_LOGO_URL = 'https://applyingnext.com/assets/dsce-logo.webp';
-    const STORAGE_KEY = 'dsce_coverpage_state_v6';
+    const STORAGE_KEY = 'dsce_portal_state_v1';
 
     let currentTheme = 'navy', currentZoom = 0.72, customDuLogoData = null, customDsceLogoData = null;
 
@@ -1110,19 +971,24 @@
     }
     function resetAll() { localStorage.removeItem(STORAGE_KEY); location.reload(); }
 
-    /* =====================================================================
-       4. DIP AI
-    ===================================================================== */
+    /* ===== UPGRADED DIP AI ===== */
     const MODE_LABELS = {
       assignment: 'Assignment Solver',
       chat: 'Friendly Chat / Golpo',
+      viva: 'Viva & Quiz Prep',
+      reference: 'APA 7th / Harvard Refs',
       outline: 'Structured Outline',
       summary: 'Summarize File / Audio',
       bangla: 'সহজ বাংলায় বোঝাও',
-      polish: 'Academic Polish'
+      polish: 'Humanize & Polish'
     };
     let aiMode = 'assignment', aiAttachments = [], aiHistory = [];
     let recognition = null, isDictating = false, mediaRecorder = null, audioChunks = [], isRecording = false;
+
+    function countWords(text) {
+      const cleaned = (text || '').replace(/[#*_`>|[\]()-]/g, ' ').trim();
+      return cleaned ? cleaned.split(/\s+/).length : 0;
+    }
 
     function setAiMode(mode, btn) {
       aiMode = mode;
@@ -1132,9 +998,9 @@
     }
 
     function useStarter(mode, text) {
-      const btn = document.querySelector(`.mode-item[data-mode="${mode}"]`);
-      setAiMode(mode, btn);
+      setAiMode(mode, document.querySelector(`.mode-item[data-mode="${mode}"]`));
       document.getElementById('aiPrompt').value = text;
+      document.getElementById('promptWordCount').textContent = `${countWords(text)} words`;
       sendToDipAi();
     }
 
@@ -1144,7 +1010,10 @@
 
     async function handleAiFiles(list) {
       for (const file of Array.from(list || [])) {
-        if (file.size > 12 * 1024 * 1024) { showToast(`Skipped ${file.name} (max 12 MB).`); continue; }
+        if (file.size > 4 * 1024 * 1024) {
+          showToast(`Skipped ${file.name} (keep under 4 MB for Vercel).`, 4000);
+          continue;
+        }
         const lower = file.name.toLowerCase();
         try {
           if (lower.endsWith('.docx') && window.mammoth) {
@@ -1187,6 +1056,7 @@
         for (let i = e.resultIndex; i < e.results.length; i++) {
           if (e.results[i].isFinal) box.value += (box.value ? ' ' : '') + e.results[i][0].transcript;
         }
+        document.getElementById('promptWordCount').textContent = `${countWords(box.value)} words`;
       };
       recognition.start();
     }
@@ -1213,38 +1083,111 @@
       } catch (e) { showToast('Microphone permission denied.'); }
     }
 
-    function appendAiMessage(role, content, rawText = '') {
+    async function downloadFullAssignmentPdf(markdownText) {
+      showToast('Building Full A4 PDF (Cover + Assignment)...', 12000);
+      try {
+        if (document.fonts?.ready) await document.fonts.ready;
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+
+        // Page 1: Cover Page
+        const coverCanvas = await captureA4Canvas();
+        doc.addImage(coverCanvas.toDataURL('image/jpeg', 0.96), 'JPEG', 0, 0, 210, 297);
+
+        // Render formatted body off-screen (English, Bengali, Headings, Tables)
+        const bodyHolder = document.createElement('div');
+        bodyHolder.style.cssText = 'position:fixed;left:-10000px;top:0;width:794px;background:#fff;color:#1e293b;padding:56px 64px;font-family:"Inter","Noto Sans Bengali",Arial,sans-serif;font-size:14px;line-height:1.75;z-index:-1;';
+        bodyHolder.innerHTML = DOMPurify.sanitize(marked.parse(markdownText));
+        bodyHolder.querySelectorAll('h1,h2,h3').forEach(h => { h.style.color = '#0b2c4d'; h.style.margin = '14px 0 8px'; h.style.fontFamily = '"Playfair Display","Noto Sans Bengali",serif'; });
+        bodyHolder.querySelectorAll('p,ul,ol').forEach(el => el.style.marginBottom = '10px');
+        bodyHolder.querySelectorAll('table').forEach(t => { t.style.borderCollapse = 'collapse'; t.style.width = '100%'; t.style.margin = '12px 0'; t.style.fontSize = '12.5px'; });
+        bodyHolder.querySelectorAll('th,td').forEach(c => { c.style.border = '1px solid #cbd5e1'; c.style.padding = '7px 9px'; c.style.textAlign = 'left'; });
+        bodyHolder.querySelectorAll('th').forEach(c => { c.style.background = '#eef2f6'; c.style.color = '#0b2c4d'; });
+        document.body.appendChild(bodyHolder);
+
+        const bodyCanvas = await html2canvas(bodyHolder, { scale: 2, width: 794, windowWidth: 794, backgroundColor: '#fff', logging: false });
+        document.body.removeChild(bodyHolder);
+
+        const pageW = 210, pageH = 297;
+        const imgH = (bodyCanvas.height * pageW) / bodyCanvas.width;
+        const imgData = bodyCanvas.toDataURL('image/jpeg', 0.95);
+        let heightLeft = imgH, position = 0;
+
+        while (heightLeft > 0) {
+          doc.addPage();
+          doc.addImage(imgData, 'JPEG', 0, position, pageW, imgH);
+          heightLeft -= pageH;
+          position -= pageH;
+        }
+
+        const code = (document.getElementById('courseCode').value.trim() || 'DScE').replace(/[^a-zA-Z0-9_-]/g, '_');
+        const roll = (document.getElementById('studentRoll').value.trim() || 'Student').replace(/[^a-zA-Z0-9_-]/g, '_');
+        doc.save(`${code}_Roll-${roll}_Full_Assignment.pdf`);
+        showToast('Full Assignment PDF downloaded!');
+      } catch (err) {
+        console.error(err);
+        showToast('PDF failed. If remote logo blocks CORS, upload logo locally first.', 5000);
+      }
+    }
+
+    function attachBotActions(div, rawText) {
+      const old = div.querySelector('.msg-actions');
+      if (old) old.remove();
+      const actions = document.createElement('div');
+      actions.className = 'msg-actions';
+
+      const wcBadge = document.createElement('span');
+      wcBadge.style.cssText = 'font-size:11px;color:#64748b;margin-right:auto;font-weight:600;';
+      wcBadge.textContent = `${countWords(rawText)} words`;
+
+      const mk = (lbl, fn, css = '') => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.textContent = lbl; if (css) b.style.cssText = css; b.onclick = fn; return b;
+      };
+
+      actions.append(
+        wcBadge,
+        mk('Full PDF (Cover + Body)', () => downloadFullAssignmentPdf(rawText), 'background:#0b2c4d;color:#fff;border-color:#0b2c4d;'),
+        mk('Copy', () => { navigator.clipboard.writeText(rawText); showToast('Copied!'); }),
+        mk('TXT', () => {
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(new Blob([rawText], { type: 'text/plain;charset=utf-8' }));
+          a.download = 'DIP_AI_Output.txt'; a.click();
+        }),
+        mk('DOCX', async () => {
+          if (!window.docx) return;
+          const { Document, Packer, Paragraph, TextRun } = window.docx;
+          const d = new Document({ sections: [{ children: rawText.split('\n').map(l => new Paragraph({ children: [new TextRun(l.replace(/^#+\s*/, ''))] })) }] });
+          const a = document.createElement('a'); a.href = URL.createObjectURL(await Packer.toBlob(d)); a.download = 'DIP_AI_Assignment.docx'; a.click();
+        }),
+        mk('Use Title on Cover', () => {
+          const h = (rawText.match(/^#{1,2}\s+(.+)$/m) || [])[1];
+          document.getElementById('assignmentTitle').value = h ? h.replace(/\*/g, '').trim() : rawText.split('\n')[0].slice(0, 120);
+          updatePreview(); switchTab('cover'); showToast('Title sent to Cover Page!');
+        })
+      );
+      div.appendChild(actions);
+    }
+
+    function appendAiMessage(role, content) {
       const welcome = document.getElementById('aiWelcome');
       if (welcome) welcome.remove();
       const wrap = document.getElementById('aiMessages');
-      const div = document.createElement('div'); div.className = `msg ${role}`;
+      const div = document.createElement('div');
+      div.className = `msg ${role}`;
       if (role === 'bot' && window.marked && window.DOMPurify) {
         div.innerHTML = DOMPurify.sanitize(marked.parse(content));
-        const actions = document.createElement('div'); actions.className = 'msg-actions';
-        const mk = (lbl, fn) => { const b = document.createElement('button'); b.textContent = lbl; b.onclick = fn; return b; };
-        actions.append(
-          mk('Copy', () => { navigator.clipboard.writeText(rawText || content); showToast('Copied!'); }),
-          mk('TXT', () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([rawText || content], { type: 'text/plain;charset=utf-8' })); a.download = 'DIP_AI_Output.txt'; a.click(); }),
-          mk('DOCX', async () => {
-            if (!window.docx) return;
-            const { Document, Packer, Paragraph, TextRun } = window.docx;
-            const doc = new Document({ sections: [{ children: (rawText || content).split('\n').map(l => new Paragraph({ children: [new TextRun(l.replace(/^#+\s*/, ''))] })) }] });
-            const a = document.createElement('a'); a.href = URL.createObjectURL(await Packer.toBlob(doc)); a.download = 'DIP_AI_Assignment.docx'; a.click();
-          }),
-          mk('Use Title on Cover Page', () => {
-            const h = ((rawText || content).match(/^#{1,2}\s+(.+)$/m) || [])[1];
-            document.getElementById('assignmentTitle').value = h ? h.replace(/\*/g, '').trim() : (rawText || content).split('\n')[0].slice(0, 120);
-            updatePreview(); switchTab('cover'); showToast('Sent to Cover Page!');
-          })
-        );
-        div.appendChild(actions);
-      } else { div.textContent = content; }
-      wrap.appendChild(div); wrap.scrollTop = wrap.scrollHeight;
+        attachBotActions(div, content);
+      } else {
+        div.textContent = content;
+      }
+      wrap.appendChild(div);
+      wrap.scrollTop = wrap.scrollHeight;
     }
 
     function clearAiChat() {
       aiHistory = []; aiAttachments = []; renderAiAttachments();
-      document.getElementById('aiMessages').innerHTML = `<div class="ai-welcome" id="aiWelcome"><h3>Fresh Start!</h3><p>Ask DIP AI anything or attach a file/voice note.</p></div>`;
+      document.getElementById('aiMessages').innerHTML = `<div class="ai-welcome" id="aiWelcome"><h3>Fresh Start!</h3><p>Ask DIP AI anything, attach a file, or record a voice note.</p></div>`;
     }
 
     async function sendToDipAi() {
@@ -1256,54 +1199,110 @@
 
       appendAiMessage('user', [promptText, aiAttachments.length ? `[Attachments: ${aiAttachments.map(a => a.name).join(', ')}]` : ''].filter(Boolean).join('\n'));
       aiHistory.push({ role: 'user', parts });
-      document.getElementById('aiPrompt').value = ''; aiAttachments = []; renderAiAttachments();
-
-      const cleanRule = ' Do NOT use LaTeX syntax (never use $, $$, \\frac, \\text). Write math clearly using plain text and standard symbols like ×, ÷, =, ², / (e.g., L = M + (V × LC), LC = S / n = 1 mm / 20 = 0.05 mm). Avoid excessive horizontal rules (---) and keep formatting clean and easy to read.';
+      document.getElementById('aiPrompt').value = '';
+      document.getElementById('promptWordCount').textContent = '0 words';
+      aiAttachments = []; renderAiAttachments();
 
       const modePrompts = {
-        chat: 'You are DIP AI, a friendly, warm AI companion for DScE students. Chat naturally in Bengali, Banglish, or English.' + cleanRule,
-        assignment: 'You are DIP AI, an academic assignment assistant for Dhaka School of Economics (DScE), University of Dhaka. Write structured answers with headings, tables where helpful, and conclusion.' + cleanRule,
-        outline: 'Create a detailed, logical academic outline with key points and data suggestions.' + cleanRule,
-        summary: 'Summarize the uploaded file or voice note into clear key points.' + cleanRule,
-        bangla: 'Explain clearly in simple, friendly Bengali (keep key economics terms in English).' + cleanRule,
-        polish: 'Improve grammar, academic tone, and clarity while preserving meaning.' + cleanRule
+        assignment: 'You are DIP AI, an academic assignment assistant for Dhaka School of Economics (DScE), University of Dhaka. Write structured university-level answers with headings, analysis, Markdown tables where helpful, and conclusion. Never invent fake DOIs.',
+        chat: 'You are DIP AI, a friendly, warm AI companion for DScE students. Chat naturally in Bengali, Banglish, or English.',
+        viva: 'You are an exam & viva coach for DScE economics students. Generate likely viva questions with crisp model answers plus 8–10 MCQs with an answer key based on the topic or attached file.',
+        reference: 'You are an academic citation formatter. Format the provided books, articles, reports, or links cleanly in both APA 7th Edition and Harvard style. Never invent missing publication years or DOIs.',
+        outline: 'Create a detailed, logical academic outline with section headings, key arguments, and suggested data/sources to verify.',
+        summary: 'Summarize the uploaded file or voice note into clear key takeaways, core concepts, and revision bullet points.',
+        bangla: 'Explain clearly in simple, friendly Bengali (keep key economics terms in English).',
+        polish: 'Rewrite and humanize the text in natural, clear, university-level academic English (or preserve Bengali if input is Bengali). Avoid robotic phrasing.'
       };
 
-      const btn = document.getElementById('btnAiSend'); btn.disabled = true; setAiStatus('Thinking...');
+      const btn = document.getElementById('btnAiSend');
+      btn.disabled = true; setAiStatus('Streaming...');
+
+      const welcome = document.getElementById('aiWelcome');
+      if (welcome) welcome.remove();
+      const wrap = document.getElementById('aiMessages');
+      const botDiv = document.createElement('div');
+      botDiv.className = 'msg bot';
+      const contentDiv = document.createElement('div');
+      contentDiv.innerHTML = '<em>Thinking...</em>';
+      botDiv.appendChild(contentDiv);
+      wrap.appendChild(botDiv);
+      wrap.scrollTop = wrap.scrollHeight;
+
+      let fullReply = '';
       try {
         const res = await fetch(DIP_AI_PROXY_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             model: document.getElementById('aiModel').value,
+            stream: true,
             systemInstruction: { parts: [{ text: modePrompts[aiMode] || modePrompts.assignment }] },
             contents: aiHistory.slice(-10),
             temperature: aiMode === 'chat' ? 0.85 : 0.65
           })
         });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error?.message || data.error || `HTTP ${res.status}`);
-        const reply = data.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || 'No response text.';
-        aiHistory.push({ role: 'model', parts: [{ text: reply }] });
-        appendAiMessage('bot', reply, reply);
+
+        if (!res.ok) {
+          const errData = await res.json().catch(() => ({}));
+          throw new Error(errData.error?.message || errData.error || `HTTP ${res.status}`);
+        }
+
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = '';
+
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split('\n');
+          buffer = lines.pop() || '';
+          for (const line of lines) {
+            const trimmed = line.trim();
+            if (!trimmed.startsWith('data:')) continue;
+            const jsonStr = trimmed.slice(5).trim();
+            if (!jsonStr || jsonStr === '[DONE]') continue;
+            try {
+              const chunk = JSON.parse(jsonStr);
+              const piece = chunk.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '';
+              if (piece) {
+                fullReply += piece;
+                contentDiv.innerHTML = DOMPurify.sanitize(marked.parse(fullReply));
+                wrap.scrollTop = wrap.scrollHeight;
+              }
+            } catch (e) {}
+          }
+        }
+
+        if (!fullReply) fullReply = 'No response text received.';
+        aiHistory.push({ role: 'model', parts: [{ text: fullReply }] });
+        contentDiv.innerHTML = DOMPurify.sanitize(marked.parse(fullReply));
+        attachBotActions(botDiv, fullReply);
         setAiStatus('Ready');
       } catch (err) {
-        appendAiMessage('bot', `**Oops!** ${err.message}`, err.message);
+        contentDiv.innerHTML = DOMPurify.sanitize(marked.parse(`**Error:** ${err.message}`));
         setAiStatus('Error');
       } finally { btn.disabled = false; }
     }
 
-    /* =====================================================================
-       5. INIT
-    ===================================================================== */
+    /* ===== INIT ===== */
     window.addEventListener('DOMContentLoaded', () => {
       const today = new Date().toISOString().split('T')[0];
       if (!loadState() || !document.getElementById('submissionDate').value) document.getElementById('submissionDate').value = today;
       syncCustomDept(); syncCustomProgram(); updatePreview(); fitZoom();
 
-      document.getElementById('aiPrompt').addEventListener('keydown', e => {
+      const promptBox = document.getElementById('aiPrompt');
+      promptBox.addEventListener('input', () => {
+        document.getElementById('promptWordCount').textContent = `${countWords(promptBox.value)} words`;
+      });
+      promptBox.addEventListener('keydown', e => {
         if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) sendToDipAi();
       });
+
+      const drop = document.getElementById('aiMainDrop');
+      ['dragenter','dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('dragover'); }));
+      ['dragleave','drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('dragover'); }));
+      drop.addEventListener('drop', e => handleAiFiles(e.dataTransfer.files));
 
       const hash = (location.hash || '').replace('#', '');
       if (['cover','dip-ai','portfolio'].includes(hash)) switchTab(hash);
