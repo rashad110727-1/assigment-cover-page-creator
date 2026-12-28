@@ -1120,96 +1120,158 @@
     }
 
     async function downloadFullAssignmentPdf(markdownText) {
-      showToast('Building Full A4 PDF (Cover + Assignment)...', 12000);
-      try {
-        if (document.fonts?.ready) await document.fonts.ready;
-        const { jsPDF } = window.jspdf;
-        const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+  showToast('Building Full A4 PDF (Cover + Assignment)...', 12000);
+  try {
+    if (document.fonts?.ready) await document.fonts.ready;
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
 
-        const coverCanvas = await captureA4Canvas();
-        doc.addImage(coverCanvas.toDataURL('image/jpeg', 0.96), 'JPEG', 0, 0, 210, 297);
+    // Page 1: Cover Page
+    const coverCanvas = await captureA4Canvas();
+    doc.addImage(coverCanvas.toDataURL('image/jpeg', 0.96), 'JPEG', 0, 0, 210, 297);
 
-        const bodyHolder = document.createElement('div');
-        bodyHolder.style.cssText = [
-          'position:fixed',
-          'left:-10000px',
-          'top:0',
-          'width:794px',
-          'box-sizing:border-box',
-          'background:#ffffff',
-          'color:#1e293b',
-          'padding:44px 48px',
-          'font-family:"Inter","Noto Sans Bengali",Arial,sans-serif',
-          'font-size:13.5px',
-          'line-height:1.7',
-          'overflow:hidden',
-          'z-index:-1'
-        ].join(';');
-        bodyHolder.innerHTML = renderMarkdown(markdownText);
-        bodyHolder.querySelectorAll('h1,h2,h3').forEach(h => {
-          h.style.color = '#0b2c4d';
-          h.style.margin = '14px 0 8px';
-          h.style.fontFamily = '"Playfair Display","Noto Sans Bengali",serif';
-        });
-        bodyHolder.querySelectorAll('p,ul,ol').forEach(el => el.style.marginBottom = '10px');
-        bodyHolder.querySelectorAll('table').forEach(t => {
-          t.style.borderCollapse = 'collapse';
-          t.style.width = '100%';
-          t.style.margin = '12px 0';
-          t.style.fontSize = '12.5px';
-        });
-        bodyHolder.querySelectorAll('th,td').forEach(c => {
-          c.style.border = '1px solid #cbd5e1';
-          c.style.padding = '7px 9px';
-          c.style.textAlign = 'left';
-        });
-        bodyHolder.querySelectorAll('th').forEach(c => {
-          c.style.background = '#eef2f6';
-          c.style.color = '#0b2c4d';
-        });
-        bodyHolder.querySelectorAll('pre').forEach(pre => {
-          pre.style.cssText = [
-            'background:#f8fafc',
-            'color:#0f172a',
-            'border:1px solid #cbd5e1',
-            'border-radius:6px',
-            'padding:10px 12px',
-            'margin:10px 0',
-            'max-width:100%',
-            'box-sizing:border-box',
-            'white-space:pre-wrap',
-            'word-break:break-word',
-            'font-family:ui-monospace,SFMono-Regular,Menlo,monospace',
-            'font-size:10.5px',
-            'line-height:1.35'
-          ].join(';');
-        });
-        document.body.appendChild(bodyHolder);
+    // Off-screen formatted container for AI body
+    const bodyHolder = document.createElement('div');
+    bodyHolder.style.cssText = [
+      'position:fixed',
+      'left:-10000px',
+      'top:0',
+      'width:794px',
+      'box-sizing:border-box',
+      'background:#ffffff',
+      'color:#1e293b',
+      'padding:44px 48px',
+      'font-family:"Inter","Noto Sans Bengali",Arial,sans-serif',
+      'font-size:13.5px',
+      'line-height:1.7',
+      'z-index:-1'
+    ].join(';');
 
-        const bodyCanvas = await html2canvas(bodyHolder, { scale: 2, width: 794, windowWidth: 794, backgroundColor: '#fff', logging: false });
-        document.body.removeChild(bodyHolder);
+    bodyHolder.innerHTML = renderMarkdown(markdownText);
+    bodyHolder.querySelectorAll('h1,h2,h3').forEach(h => {
+      h.style.color = '#0b2c4d';
+      h.style.margin = '14px 0 8px';
+      h.style.fontFamily = '"Playfair Display","Noto Sans Bengali",serif';
+      h.style.breakInside = 'avoid';
+    });
+    bodyHolder.querySelectorAll('p,li,tr,pre').forEach(el => {
+      el.style.breakInside = 'avoid';
+    });
+    bodyHolder.querySelectorAll('p,ul,ol').forEach(el => {
+      el.style.marginBottom = '10px';
+    });
+    bodyHolder.querySelectorAll('table').forEach(t => {
+      t.style.borderCollapse = 'collapse';
+      t.style.width = '100%';
+      t.style.margin = '12px 0';
+      t.style.fontSize = '12.5px';
+    });
+    bodyHolder.querySelectorAll('th,td').forEach(c => {
+      c.style.border = '1px solid #cbd5e1';
+      c.style.padding = '7px 9px';
+      c.style.textAlign = 'left';
+    });
+    bodyHolder.querySelectorAll('th').forEach(c => {
+      c.style.background = '#eef2f6';
+      c.style.color = '#0b2c4d';
+    });
+    bodyHolder.querySelectorAll('pre').forEach(pre => {
+      pre.style.cssText = [
+        'background:#f8fafc',
+        'color:#0f172a',
+        'border:1px solid #cbd5e1',
+        'border-radius:6px',
+        'padding:10px 12px',
+        'margin:10px 0',
+        'max-width:100%',
+        'box-sizing:border-box',
+        'white-space:pre-wrap',
+        'word-break:break-word',
+        'font-family:ui-monospace,SFMono-Regular,Menlo,monospace',
+        'font-size:10.5px',
+        'line-height:1.35'
+      ].join(';');
+    });
 
-        const pageW = 210, pageH = 297;
-        const imgH = (bodyCanvas.height * pageW) / bodyCanvas.width;
-        const imgData = bodyCanvas.toDataURL('image/jpeg', 0.95);
-        let heightLeft = imgH, position = 0;
+    document.body.appendChild(bodyHolder);
 
-        while (heightLeft > 0) {
-          doc.addPage();
-          doc.addImage(imgData, 'JPEG', 0, position, pageW, imgH);
-          heightLeft -= pageH;
-          position -= pageH;
+    const scale = 2;
+    const holderRect = bodyHolder.getBoundingClientRect();
+    const breakPointsPx = Array.from(
+      bodyHolder.querySelectorAll('p,li,h1,h2,h3,pre,table,tr')
+    ).map(el => {
+      const r = el.getBoundingClientRect();
+      return {
+        top: Math.round((r.top - holderRect.top) * scale),
+        bottom: Math.round((r.bottom - holderRect.top) * scale)
+      };
+    });
+
+    const bodyCanvas = await html2canvas(bodyHolder, {
+      scale,
+      width: 794,
+      windowWidth: 794,
+      backgroundColor: '#ffffff',
+      logging: false
+    });
+    document.body.removeChild(bodyHolder);
+
+    const pageWidthMm = 210;
+    const marginTopMm = 10;
+    const marginBottomMm = 10;
+    const usableHeightMm = 297 - marginTopMm - marginBottomMm;
+    const pxPerMm = bodyCanvas.width / pageWidthMm;
+    const maxSliceHeightPx = Math.floor(usableHeightMm * pxPerMm);
+
+    let y = 0;
+    while (y < bodyCanvas.height) {
+      let sliceEnd = Math.min(bodyCanvas.height, y + maxSliceHeightPx);
+
+      if (sliceEnd < bodyCanvas.height) {
+        // যে লাইন/প্যারাগ্রাফ মাঝখান থেকে কাটছে, তার ঠিক ওপরে ব্রেক করুন
+        const straddling = breakPointsPx.find(b => b.top < sliceEnd && b.bottom > sliceEnd);
+        if (straddling && straddling.top > y + 80) {
+          sliceEnd = straddling.top;
         }
-
-        const code = (document.getElementById('courseCode').value.trim() || 'DScE').replace(/[^a-zA-Z0-9_-]/g, '_');
-        const roll = (document.getElementById('studentRoll').value.trim() || 'Student').replace(/[^a-zA-Z0-9_-]/g, '_');
-        doc.save(`${code}_Roll-${roll}_Full_Assignment.pdf`);
-        showToast('Full Assignment PDF downloaded!');
-      } catch (err) {
-        console.error(err);
-        showToast('PDF failed. If remote logo blocks CORS, upload logo locally first.', 5000);
       }
+
+      const sliceHeightPx = Math.max(1, sliceEnd - y);
+      const pageCanvas = document.createElement('canvas');
+      pageCanvas.width = bodyCanvas.width;
+      pageCanvas.height = sliceHeightPx;
+      const ctx = pageCanvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, pageCanvas.width, pageCanvas.height);
+      ctx.drawImage(
+        bodyCanvas,
+        0, y, bodyCanvas.width, sliceHeightPx,
+        0, 0, pageCanvas.width, sliceHeightPx
+      );
+
+      const sliceHeightMm = sliceHeightPx / pxPerMm;
+      doc.addPage();
+      doc.addImage(
+        pageCanvas.toDataURL('image/jpeg', 0.95),
+        'JPEG',
+        0,
+        marginTopMm,
+        pageWidthMm,
+        sliceHeightMm
+      );
+
+      y = sliceEnd;
     }
+
+    const code = (document.getElementById('courseCode').value.trim() || 'DScE').replace(/[^a-zA-Z0-9_-]/g, '_');
+    const roll = (document.getElementById('studentRoll').value.trim() || 'Student').replace(/[^a-zA-Z0-9_-]/g, '_');
+    doc.save(`${code}_Roll-${roll}_Full_Assignment.pdf`);
+    showToast('Full Assignment PDF downloaded!');
+  } catch (err) {
+    console.error(err);
+    showToast('PDF failed. If remote logo blocks CORS, upload logo locally first.', 5000);
+  }
+}
+
 
     function attachBotActions(div, rawText) {
       const old = div.querySelector('.msg-actions');
