@@ -1359,11 +1359,7 @@ const modePrompts = {
   bangla: 'Explain clearly in simple, friendly Bengali (keep key economics terms in English).',
   polish: 'Rewrite and humanize the text in natural, clear, university-level academic English (or preserve Bengali if input is Bengali). Avoid robotic phrasing.'
 };
-const activeSystemPrompt = (modePrompts[aiMode] || modePrompts.assignment) + ORIGIN_STORY_RULE;
-
-systemInstruction: {
-  parts: [{ text: activeSystemPrompt }]
-}
+      const activeSystemPrompt = (modePrompts[aiMode] || modePrompts.assignment) + ORIGIN_STORY_RULE;
 
       const btn = document.getElementById('btnAiSend');
       btn.disabled = true; setAiStatus('Streaming...');
@@ -1387,11 +1383,12 @@ systemInstruction: {
           body: JSON.stringify({
             model: document.getElementById('aiModel').value,
             stream: true,
-            systemInstruction: { parts: [{ text: modePrompts[aiMode] || modePrompts.assignment }] },
+            systemInstruction: { parts: [{ text: activeSystemPrompt }] },
             contents: aiHistory.slice(-10),
             temperature: aiMode === 'chat' ? 0.85 : 0.65
           })
         });
+
 
         if (!res.ok) {
           const errData = await res.json().catch(() => ({}));
