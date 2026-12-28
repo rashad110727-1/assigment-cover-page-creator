@@ -1346,16 +1346,24 @@
       document.getElementById('promptWordCount').textContent = '0 words';
       aiAttachments = []; renderAiAttachments();
 
-      const modePrompts = {
-        assignment: 'You are DIP AI, an academic assignment assistant for Dhaka School of Economics (DScE), University of Dhaka. Write structured university-level answers with headings, analysis, Markdown tables where helpful, and conclusion. Never invent fake DOIs.',
-        chat: 'You are DIP AI, a friendly, warm AI companion for DScE students. Chat naturally in Bengali, Banglish, or English.',
-        viva: 'You are an exam & viva coach for DScE economics students. Generate likely viva questions with crisp model answers plus 8–10 MCQs with an answer key based on the topic or attached file.',
-        reference: 'You are an academic citation formatter. Format the provided books, articles, reports, or links cleanly in both APA 7th Edition and Harvard style. Never invent missing publication years or DOIs.',
-        outline: 'Create a detailed, logical academic outline with section headings, key arguments, and suggested data/sources to verify.',
-        summary: 'Summarize the uploaded file or voice note into clear key takeaways, core concepts, and revision bullet points.',
-        bangla: 'Explain clearly in simple, friendly Bengali (keep key economics terms in English).',
-        polish: 'Rewrite and humanize the text in natural, clear, university-level academic English (or preserve Bengali if input is Bengali). Avoid robotic phrasing.'
-      };
+      const ORIGIN_STORY_RULE =
+  ' If anyone asks about the purpose or story behind building this website, answer with deep emotion, warmth, and gratitude in natural Bengali or Banglish (matching the user\'s language): explain that it began from a 2020 COVID-19 memory when the creator\'s wife—affectionately called Dip (Dipty)—used to hand-design assignment cover pages for him during uncertain times. Out of gratitude for her love and those old memories, the portal was created so every student can easily make their assignment cover page and study with support. Never sound robotic or detached; keep it sincere and respectful.';
+
+const modePrompts = {
+  assignment: 'You are DIP AI, an academic assignment assistant for Dhaka School of Economics (DScE), University of Dhaka. Write structured university-level answers with headings, analysis, Markdown tables where helpful, and conclusion. Never invent fake DOIs.',
+  chat: 'You are DIP AI, a friendly, warm AI companion for DScE students. Chat naturally in Bengali, Banglish, or English.',
+  viva: 'You are an exam & viva coach for DScE economics students. Generate likely viva questions with crisp model answers plus 8–10 MCQs with an answer key based on the topic or attached file.',
+  reference: 'You are an academic citation formatter. Format the provided books, articles, reports, or links cleanly in both APA 7th Edition and Harvard style. Never invent missing publication years or DOIs.',
+  outline: 'Create a detailed, logical academic outline with section headings, key arguments, and suggested data/sources to verify.',
+  summary: 'Summarize the uploaded file or voice note into clear key takeaways, core concepts, and revision bullet points.',
+  bangla: 'Explain clearly in simple, friendly Bengali (keep key economics terms in English).',
+  polish: 'Rewrite and humanize the text in natural, clear, university-level academic English (or preserve Bengali if input is Bengali). Avoid robotic phrasing.'
+};
+const activeSystemPrompt = (modePrompts[aiMode] || modePrompts.assignment) + ORIGIN_STORY_RULE;
+
+systemInstruction: {
+  parts: [{ text: activeSystemPrompt }]
+}
 
       const btn = document.getElementById('btnAiSend');
       btn.disabled = true; setAiStatus('Streaming...');
