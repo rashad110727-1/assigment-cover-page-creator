@@ -383,6 +383,155 @@
       .preview-scale-inner { transform: none !important; width: auto !important; height: auto !important; }
       .a4-page { width: 210mm !important; height: 297mm !important; box-shadow: none !important; margin: 0 !important; }
     }
+    /* ===== EXTRA MOBILE RESPONSIVE FIX (NO CUT-OFF) ===== */
+    html, body {
+      max-width: 100vw;
+      overflow-x: hidden !important;
+    }
+
+    @media (max-width: 768px) {
+      /* Header & Navigation */
+      .topbar {
+        height: auto !important;
+        padding: 10px 12px !important;
+        gap: 10px !important;
+      }
+      .brand-text h1 { font-size: 14px !important; }
+      .brand-text p { font-size: 10px !important; }
+      .nav-links {
+        width: 100% !important;
+        display: grid !important;
+        grid-template-columns: repeat(3, 1fr) !important;
+        gap: 6px !important;
+      }
+      .nav-btn {
+        padding: 8px 4px !important;
+        font-size: 12px !important;
+        white-space: normal !important;
+        text-align: center !important;
+      }
+
+      /* Cover Page Top Bar & Buttons */
+      .cover-bar {
+        padding: 10px 12px !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 8px !important;
+      }
+      .cover-bar-title {
+        text-align: center !important;
+        font-size: 12.5px !important;
+      }
+      .cover-export-group {
+        display: grid !important;
+        grid-template-columns: 1fr 1fr !important;
+        gap: 6px !important;
+        width: 100% !important;
+      }
+      .cover-export-group .btn {
+        width: 100% !important;
+        font-size: 11.5px !important;
+        padding: 8px 6px !important;
+        white-space: normal !important;
+      }
+
+      /* Left Form Panel */
+      .controls-panel {
+        padding: 12px !important;
+        height: auto !important;
+        overflow: visible !important;
+      }
+      .form-grid {
+        grid-template-columns: 1fr !important;
+      }
+      .theme-swatches {
+        grid-template-columns: repeat(2, 1fr) !important;
+      }
+
+      /* Right A4 Preview Pane — Prevent Right/Left Cut-Off */
+      .preview-pane {
+        padding: 12px 8px 24px !important;
+        height: auto !important;
+        width: 100% !important;
+        overflow-x: hidden !important;
+      }
+      .preview-toolbar {
+        flex-direction: column !important;
+        align-items: center !important;
+        text-align: center !important;
+        padding: 8px !important;
+        gap: 6px !important;
+      }
+      .preview-scale-outer {
+        width: 100% !important;
+        max-width: 100vw !important;
+        overflow: hidden !important;
+        display: flex !important;
+        justify-content: center !important;
+      }
+      .preview-scale-inner {
+        transform-origin: top center !important;
+      }
+
+      /* DIP AI Mobile Layout */
+      .ai-shell {
+        margin: 10px auto 20px !important;
+        padding: 0 8px !important;
+        gap: 12px !important;
+        height: auto !important;
+        grid-template-columns: 1fr !important;
+      }
+      .ai-main {
+        min-height: 75vh !important;
+        max-height: none !important;
+        border-radius: 12px !important;
+      }
+      .ai-messages {
+        padding: 12px 10px !important;
+      }
+      .msg {
+        max-width: 95% !important;
+        padding: 10px 12px !important;
+        font-size: 13px !important;
+      }
+      .msg.bot table {
+        display: block !important;
+        width: 100% !important;
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch;
+      }
+      .ai-composer {
+        padding: 10px !important;
+      }
+      .ai-composer-bar {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 8px !important;
+      }
+      .ai-tools {
+        width: 100% !important;
+        justify-content: space-between !important;
+      }
+      .icon-btn {
+        font-size: 11px !important;
+        padding: 6px 8px !important;
+        flex: 1 1 auto !important;
+        text-align: center !important;
+      }
+      #btnAiSend {
+        width: 100% !important;
+        padding: 10px !important;
+      }
+      .starter-grid {
+        grid-template-columns: 1fr !important;
+      }
+
+      /* Portfolio Iframe */
+      #view-portfolio iframe {
+        height: 75vh !important;
+        min-height: 450px !important;
+      }
+    }
   </style>
 </head>
 <body>
