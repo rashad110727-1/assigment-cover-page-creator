@@ -1109,13 +1109,15 @@
       aiHistory.push({ role: 'user', parts });
       document.getElementById('aiPrompt').value = ''; aiAttachments = []; renderAiAttachments();
 
+      const cleanRule = ' Do NOT use LaTeX syntax (never use $, $$, \\frac, \\text). Write math clearly using plain text and standard symbols like ×, ÷, =, ², / (e.g., L = M + (V × LC), LC = S / n = 1 mm / 20 = 0.05 mm). Avoid excessive horizontal rules (---) and keep formatting clean and easy to read.';
+
       const modePrompts = {
-        chat: 'You are DIP AI, a friendly, warm AI companion for DScE students. Chat naturally in Bengali, Banglish, or English.',
-        assignment: 'You are DIP AI, an academic assignment assistant for Dhaka School of Economics (DScE), University of Dhaka. Write structured answers with headings, tables where helpful, and conclusion.',
-        outline: 'Create a detailed, logical academic outline with key points and data suggestions.',
-        summary: 'Summarize the uploaded file or voice note into clear key points.',
-        bangla: 'Explain clearly in simple, friendly Bengali (keep key economics terms in English).',
-        polish: 'Improve grammar, academic tone, and clarity while preserving meaning.'
+        chat: 'You are DIP AI, a friendly, warm AI companion for DScE students. Chat naturally in Bengali, Banglish, or English.' + cleanRule,
+        assignment: 'You are DIP AI, an academic assignment assistant for Dhaka School of Economics (DScE), University of Dhaka. Write structured answers with headings, tables where helpful, and conclusion.' + cleanRule,
+        outline: 'Create a detailed, logical academic outline with key points and data suggestions.' + cleanRule,
+        summary: 'Summarize the uploaded file or voice note into clear key points.' + cleanRule,
+        bangla: 'Explain clearly in simple, friendly Bengali (keep key economics terms in English).' + cleanRule,
+        polish: 'Improve grammar, academic tone, and clarity while preserving meaning.' + cleanRule
       };
 
       const btn = document.getElementById('btnAiSend'); btn.disabled = true; setAiStatus('Thinking...');
