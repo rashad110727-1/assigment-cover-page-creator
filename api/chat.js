@@ -1,8 +1,10 @@
 ﻿const FALLBACK_MODELS = [
-  "gemini-2.5-flash",
-  "gemini-2.5-flash-lite",
-  "gemini-helium"
+  "gemini-3.5-flash-lite",
+  "gemini-helium",
+  "gemini-4-hydrogen",
+  "gemini-3.1-flash-lite"
 ];
+
 
 async function fetchGeminiWithRetry(endpointBase, model, apiKey, payload, useStream) {
   const suffix = useStream
