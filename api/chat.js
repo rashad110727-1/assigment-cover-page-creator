@@ -1,10 +1,7 @@
 ﻿const FALLBACK_MODELS = [
   "gemini-2.5-flash",
   "gemini-2.5-flash-lite",
-  "gemini-3.5-flash-lite",
-  "gemini-3.1-flash-lite",
-  "gemini-helium",
-  "gemini-4-hydrogen"
+  "gemini-3.1-flash-lite"
 ];
 
 async function fetchGeminiWithRetry(endpointBase, model, apiKey, payload, useStream) {
@@ -32,17 +29,21 @@ async function fetchGeminiWithRetry(endpointBase, model, apiKey, payload, useStr
 
 function buildPayload(body, includeSearch) {
   const payload = {
-    contents: body.contents || [],
-    systemInstruction: body.systemInstruction || undefined,
+    contents: Array.isArray(body.contents) ? body.contents : [],
     generationConfig: {
       temperature: typeof body.temperature === "number" ? body.temperature : 0.7,
       maxOutputTokens: 8192
     }
   };
 
+  if (body.systemInstruction) {
+    payload.systemInstruction = body.systemInstruction;
+  }
+
   if (includeSearch && body.enableSearch !== false) {
     payload.tools = [{ google_search: {} }];
   }
+
   return payload;
 }
 
@@ -68,6 +69,7 @@ export async function POST(request) {
 
     let upstreamRes = null;
     let lastErrorText = "";
+    let lastStatus = 502;
 
     for (const model of candidates) {
       let res = await fetchGeminiWithRetry(
@@ -78,6 +80,7 @@ export async function POST(request) {
         useStream
       );
 
+      // google_search সাপোর্ট না করলে বা 400/404 এলে tools ছাড়া একবার চেষ্টা
       if (res && !res.ok && body.enableSearch !== false && (res.status === 400 || res.status === 404)) {
         res = await fetchGeminiWithRetry(
           endpointBase,
@@ -89,11 +92,14 @@ export async function POST(request) {
       }
 
       if (!res) continue;
+
       upstreamRes = res;
+      lastStatus = res.status;
 
       if (res.ok) break;
+
+      lastErrorText = await res.text().catch(() => "");
       if (![404, 429, 500, 503].includes(res.status)) break;
-      lastErrorText = await res.clone().text().catch(() => "");
     }
 
     if (!upstreamRes) {
@@ -104,11 +110,13 @@ export async function POST(request) {
     }
 
     if (!upstreamRes.ok) {
-      const errText = lastErrorText || (await upstreamRes.text());
-      return new Response(errText, {
-        status: upstreamRes.status,
-        headers: { "Content-Type": "application/json" }
-      });
+      return new Response(
+        lastErrorText || JSON.stringify({ error: `Upstream error ${lastStatus}` }),
+        {
+          status: lastStatus,
+          headers: { "Content-Type": "application/json" }
+        }
+      );
     }
 
     if (useStream && upstreamRes.body) {
