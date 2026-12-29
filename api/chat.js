@@ -21,7 +21,10 @@ async function fetchGeminiWithRetry(endpointBase, model, apiKey, payload, useStr
       body: JSON.stringify(payload)
     });
     lastRes = res;
-    if (res.status !== 503 && res.status !== 429) return res;
+    if (res.status === 429) {
+  return res; 
+}
+
     await new Promise((r) => setTimeout(r, 400 * (attempt + 1)));
   }
   return lastRes;
