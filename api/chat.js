@@ -1,7 +1,7 @@
 ﻿const FALLBACK_MODELS = [
-  "gemini-2.5-flash",
+  "gemini-3.5-flash-lite",
   "gemini-2.5-flash-lite",
-  "gemini-3.1-flash-lite"
+  "gemini-2.5-flash"
 ];
 
 function collectApiKeys() {
@@ -79,7 +79,7 @@ export async function POST(request) {
 
   try {
     const body = await request.json();
-    const requestedModel = body.model || "gemini-2.5-flash";
+    const requestedModel = body.model || "gemini-3.5-flash-lite";
     const useStream = body.stream !== false;
     const wantsSearch = body.enableSearch !== false;
     const endpointBase = "https://generativelanguage.googleapis.com/v1beta/models";
@@ -157,6 +157,15 @@ export async function POST(request) {
     }
 
     if (!upstreamRes.ok) {
+      if (lastStatus === 429) {
+        return Response.json(
+          {
+            error: "Gemini API quota/rate limit exceeded (429). Please check billing or add another AIzaSy key."
+          },
+          { status: 429 }
+        );
+      }
+
       return new Response(
         lastErrorText || JSON.stringify({ error: `Upstream error ${lastStatus}` }),
         {
