@@ -1,1 +1,11 @@
+<<<<<<< HEAD
 {"$schema":"https://openapi.vercel.sh/vercel.json","functions":{"api/chat.js":{"maxDuration":30}}}
+=======
+{
+  "functions": {
+    "api/chat.js": {
+      "maxDuration": 30
+    }
+  }
+}
+>>>>>>> 4e5fe82 (clean release without secrets)

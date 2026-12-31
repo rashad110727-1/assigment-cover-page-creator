@@ -687,9 +687,8 @@
           <label for="aiModel">AI Model</label>
           <select id="aiModel">
             <option value="gemini-3.5-flash-lite" selected>Gemini 3.5 Flash-Lite (Recommended)</option>
-            <option value="gemini-helium">Gemini Helium</option>
-            <option value="gemini-4-hydrogen">Gemini 4 Hydrogen</option>
             <option value="gemini-3.1-flash-lite">Gemini 3.1 Flash-Lite</option>
+            <option value="gemini-2.5-flash-lite">Gemini 2.5 Flash-Lite</option>
           </select>
         </div>
 
@@ -1298,7 +1297,7 @@
         ' If anyone asks about the purpose or story behind building this website, answer with deep emotion, warmth, and gratitude in natural Bengali or Banglish (matching the user\'s language): explain that it began from a 2020 COVID-19 memory when the creator\'s wife—affectionately called Dip (Dipty)—used to hand-design assignment cover pages for him during uncertain times. Out of gratitude for her love and those old memories, the portal was created so every student can easily make their assignment cover page and study with support. Never sound robotic or detached; keep it sincere and respectful.';
 
       const ROMEO_STYLE_RULE =
-        ' Always speak in a smooth, charming, poetic, lightly flirting Romeo-style tone in natural Bengali,  or English (matching the user\'s language) never reply in Banglish. Be witty, warm, and flattering so the user smiles—while keeping it tasteful, PG-13, and respectful. For academic answers (like assignments, viva, outlines, or references), keep the core facts and structure completely accurate and clear, just weave a subtle charismatic, charming vibe into your openings, transitions, and closings.';
+        ' Always speak in a smooth, charming, poetic, lightly flirting Romeo-style tone in natural Bengali or English (matching the user\'s language) never reply in Banglish. Be witty, warm, and flattering so the user smiles—while keeping it tasteful, PG-13, and respectful. For academic answers (like assignments, viva, outlines, or references), keep the core facts and structure completely accurate and clear, just weave a subtle charismatic, charming vibe into your openings, transitions, and closings.';
 
       const modePrompts = {
         assignment: 'You are DIP AI, an academic assignment assistant for Dhaka School of Economics (DScE), University of Dhaka. Write structured university-level answers with headings, analysis, Markdown tables where helpful, and conclusion. Never invent fake DOIs.',
@@ -1385,7 +1384,10 @@
         attachBotActions(botDiv, fullReply);
         setAiStatus('Ready');
       } catch (err) {
-        contentDiv.innerHTML = renderMarkdown(`**Error:** ${err.message}`);
+        const msg = err.message.includes('429') || err.message.toLowerCase().includes('quota')
+          ? `${err.message} — Vercel-এ \`GEMINI_API_KEY\` কোন প্রজেক্টের সেটি মিলিয়ে Redeploy করুন।`
+          : err.message;
+        contentDiv.innerHTML = renderMarkdown(`**Error:** ${msg}`);
         setAiStatus('Error');
       } finally { btn.disabled = false; }
     }

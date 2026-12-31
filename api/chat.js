@@ -1,147 +1,127 @@
-﻿const FALLBACK_MODELS = [
-  "gemini-2.5-flash",
-  "gemini-2.5-flash-lite",
-  "gemini-3.1-flash-lite"
+﻿const MODELS = [
+  "gemini-3.5-flash-lite",
+  "gemini-3.1-flash-lite",
+  "gemini-2.5-flash-lite"
 ];
 
-async function fetchGeminiWithRetry(endpointBase, model, apiKey, payload, useStream) {
-  const suffix = useStream
+function getKeys() {
+  const list = [
+    process.env.GEMINI_API_KEY,
+    process.env.GEMINI_API_KEY_FALLBACK,
+    ...(process.env.GEMINI_API_KEYS || "").split(",")
+  ];
+  return [...new Set(list.map((k) => (k || "").trim()).filter(Boolean))];
+}
+
+function normalizeModel(model) {
+  const m = typeof model === "string" ? model.trim() : "";
+  return MODELS.includes(m) ? m : "gemini-3.5-flash-lite";
+}
+
+async function callGemini(model, token, body, useStream) {
+  const action = useStream
     ? `${model}:streamGenerateContent?alt=sse`
     : `${model}:generateContent`;
-  const url = `${endpointBase}/${suffix}`;
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${action}`;
 
-  let lastRes = null;
-  for (let attempt = 0; attempt < 2; attempt++) {
-    const res = await fetch(url, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-goog-api-key": apiKey
-      },
-      body: JSON.stringify(payload)
-    });
-    lastRes = res;
-    if (res.status === 429) {
-  return res; 
-}
-
-    await new Promise((r) => setTimeout(r, 400 * (attempt + 1)));
+  const isAq = token.startsWith("AQ.");
+  const headers = { "Content-Type": "application/json" };
+  if (isAq) {
+    headers["Authorization"] = `Bearer ${token}`;
+  } else {
+    headers["x-goog-api-key"] = token;
   }
-  return lastRes;
-}
 
-function buildPayload(body, includeSearch) {
   const payload = {
-    contents: Array.isArray(body.contents) ? body.contents : [],
+    contents: body.contents,
     generationConfig: {
       temperature: typeof body.temperature === "number" ? body.temperature : 0.7,
-      maxOutputTokens: 8192
+      maxOutputTokens:
+        typeof body.maxOutputTokens === "number"
+          ? Math.min(Math.max(body.maxOutputTokens, 256), 8192)
+          : 4096
     }
   };
-
   if (body.systemInstruction) {
     payload.systemInstruction = body.systemInstruction;
   }
 
-  if (includeSearch && body.enableSearch !== false) {
-    payload.tools = [{ google_search: {} }];
+  let res = await fetch(url, {
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload)
+  });
+
+  if (!res.ok && isAq && [401, 403].includes(res.status)) {
+    res = await fetch(url, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-goog-api-key": token
+      },
+      body: JSON.stringify(payload)
+    });
   }
 
-  return payload;
+  return res;
 }
 
 export async function POST(request) {
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) {
+  const keys = getKeys();
+  if (!keys.length) {
     return Response.json(
-      { error: "Server missing GEMINI_API_KEY environment variable." },
+      { error: "GEMINI_API_KEY missing in Vercel Environment Variables." },
       { status: 500 }
     );
   }
 
   try {
     const body = await request.json();
-    const requestedModel = body.model || "gemini-2.5-flash";
+    if (!Array.isArray(body.contents) || body.contents.length === 0) {
+      return Response.json({ error: "contents array is required." }, { status: 400 });
+    }
+
+    const primaryModel = normalizeModel(body.model);
+    const orderedModels = [primaryModel, ...MODELS.filter((m) => m !== primaryModel)];
     const useStream = body.stream !== false;
-    const endpointBase = "https://generativelanguage.googleapis.com/v1beta/models";
 
-    const candidates = [
-      requestedModel,
-      ...FALLBACK_MODELS.filter((m) => m !== requestedModel)
-    ];
+    let lastStatus = 503;
+    let lastErr = "";
 
-    let upstreamRes = null;
-    let lastErrorText = "";
-    let lastStatus = 502;
+    for (const model of orderedModels) {
+      for (const key of keys) {
+        const res = await callGemini(model, key, body, useStream);
+        if (res.ok) {
+          const headers = {
+            "Content-Type": useStream
+              ? "text/event-stream; charset=utf-8"
+              : "application/json",
+            "X-Dip-Model": model
+          };
+          if (useStream && res.body) {
+            headers["Cache-Control"] = "no-cache, no-transform";
+            return new Response(res.body, { status: 200, headers });
+          }
+          return new Response(await res.text(), { status: 200, headers });
+        }
 
-    for (const model of candidates) {
-      let res = await fetchGeminiWithRetry(
-        endpointBase,
-        model,
-        apiKey,
-        buildPayload(body, true),
-        useStream
-      );
+        lastStatus = res.status;
+        lastErr = await res.text().catch(() => "");
 
-      // google_search সাপোর্ট না করলে বা 400/404 এলে tools ছাড়া একবার চেষ্টা
-      if (res && !res.ok && body.enableSearch !== false && (res.status === 400 || res.status === 404)) {
-        res = await fetchGeminiWithRetry(
-          endpointBase,
-          model,
-          apiKey,
-          buildPayload(body, false),
-          useStream
-        );
+        if (![404, 429, 500, 503].includes(res.status)) {
+          return new Response(lastErr || JSON.stringify({ error: `HTTP ${res.status}` }), {
+            status: res.status,
+            headers: { "Content-Type": "application/json" }
+          });
+        }
       }
-
-      if (!res) continue;
-
-      upstreamRes = res;
-      lastStatus = res.status;
-
-      if (res.ok) break;
-
-      lastErrorText = await res.text().catch(() => "");
-      if (![404, 429, 500, 503].includes(res.status)) break;
     }
 
-    if (!upstreamRes) {
-      return Response.json(
-        { error: "All models are temporarily busy (503/429). Please try again shortly." },
-        { status: 503 }
-      );
-    }
-
-    if (!upstreamRes.ok) {
-      return new Response(
-        lastErrorText || JSON.stringify({ error: `Upstream error ${lastStatus}` }),
-        {
-          status: lastStatus,
-          headers: { "Content-Type": "application/json" }
-        }
-      );
-    }
-
-    if (useStream && upstreamRes.body) {
-      return new Response(upstreamRes.body, {
-        status: 200,
-        headers: {
-          "Content-Type": "text/event-stream; charset=utf-8",
-          "Cache-Control": "no-cache, no-transform",
-          "Connection": "keep-alive"
-        }
-      });
-    }
-
-    const data = await upstreamRes.text();
-    return new Response(data, {
-      status: 200,
-      headers: { "Content-Type": "application/json" }
-    });
-  } catch (err) {
-    return Response.json(
-      { error: "Proxy error", details: err.message },
-      { status: 500 }
+    return new Response(
+      lastErr || JSON.stringify({ error: `Quota/model limit reached (${lastStatus}).` }),
+      { status: lastStatus || 429, headers: { "Content-Type": "application/json" } }
     );
+  } catch (err) {
+    return Response.json({ error: err.message || "Proxy error" }, { status: 500 });
   }
 }
